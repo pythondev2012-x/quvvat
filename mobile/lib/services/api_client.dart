@@ -70,7 +70,9 @@ class ApiClient {
   final String Function() languageProvider;
   String? token;
 
-  static const Duration _timeout = Duration(seconds: 25);
+  // Render bepul server uxlab qolsa, birinchi so'rov 30-60 soniya
+  // davom etishi mumkin. Shuning uchun kutish vaqti uzunroq.
+  static const Duration _timeout = Duration(seconds: 60);
 
   String get _base {
     var base = ApiConfig.baseUrl.trim();
