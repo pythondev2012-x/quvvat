@@ -46,7 +46,7 @@ h1, h2, h3, p { margin: 0; }
 .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
 .muted { color: var(--muted); }
 .red { color: var(--red); }
-.empty { color: var(--muted); grid-column: 1 / -1; }
+.empty { color: var(--muted); grid-column: 1 / -1; padding: 1.5rem 0; }
 .section-pad { padding-bottom: 5rem; }
 
 .skip-link {
@@ -144,6 +144,7 @@ h1, h2, h3, p { margin: 0; }
   display: inline-flex;
   align-items: center;
   gap: .4rem;
+  margin-left: .5rem;
   padding-bottom: .15rem;
   border-bottom: 2px solid var(--red);
   font: 700 .72rem var(--font-mono);
