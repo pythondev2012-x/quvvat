@@ -1,0 +1,102 @@
+{% extends "front/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Biz haqimizda" %} — Quvvat{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-mark"></span>{% trans "Quvvat haqida" %}</p>
+      <h1>{% trans "Biz haqimizda" %}</h1>
+    </div>
+  </div>
+
+  <section class="about-hero reveal">
+    <div class="about-copy">
+      <p class="about-lead">
+        {% blocktrans %}Quvvat — Toshkentdagi santexnika markazi. Uylar va ob'ektlar uchun smesitel, unitaz, vanna, quvur va isitish jihozlarini ombordan, kafolat bilan yetkazib beramiz.{% endblocktrans %}
+      </p>
+      <p class="about-text">
+        {% blocktrans %}Biz faqat rasmiy yetkazib beruvchilar bilan ishlaymiz, shuning uchun har bir mahsulot original va sifatli. Maqsadimiz — mijozga ortiqcha vaqtsiz, aniq narx va ishonchli xizmat ko'rsatish.{% endblocktrans %}
+      </p>
+      <p class="about-text">
+        {% blocktrans %}Buyurtmani sayt yoki mobil ilova orqali bering: katalogdan tanlang, savatga qo'shing va manzilni kiriting. Qolganini biz bajaramiz.{% endblocktrans %}
+      </p>
+      <div class="about-actions">
+        <a class="btn btn--dark" href="{% url 'all_products' %}">{% trans "Katalogga o'tish" %}</a>
+        <a class="btn btn--outline-dark" href="{% url 'about' %}#aloqa">{% trans "Bog'lanish" %}</a>
+      </div>
+    </div>
+
+    <ul class="about-stats">
+      <li><b>5 {% trans "yil" %}</b><span>{% trans "kafolat" %}</span></li>
+      <li><b>24 {% trans "soat" %}</b><span>{% trans "yetkazish" %}</span></li>
+      <li><b>100%</b><span>{% trans "original" %}</span></li>
+      <li><b>9:00–19:00</b><span>{% trans "har kuni" %}</span></li>
+    </ul>
+  </section>
+</div>
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-mark"></span>{% trans "Afzalliklar" %}</p>
+        <h2>{% trans "Nega bizni tanlashadi?" %}</h2>
+      </div>
+    </div>
+    <div class="perks">
+      <div class="perk reveal">
+        <span class="perk-no">01</span>
+        <h3>{% trans "Original mahsulot" %}</h3>
+        <p>{% trans "Faqat rasmiy yetkazib beruvchilardan olingan tovarlar." %}</p>
+      </div>
+      <div class="perk reveal">
+        <span class="perk-no">02</span>
+        <h3>{% trans "Kafolat" %}</h3>
+        <p>{% trans "Har bir jihozga kafolat beriladi, nosoz bo'lsa almashtirib beramiz." %}</p>
+      </div>
+      <div class="perk reveal">
+        <span class="perk-no">03</span>
+        <h3>{% trans "Tez yetkazib berish" %}</h3>
+        <p>{% trans "Toshkent bo'ylab bir kunda, viloyatlarga 2–3 kunda." %}</p>
+      </div>
+      <div class="perk reveal">
+        <span class="perk-no">04</span>
+        <h3>{% trans "Maslahat" %}</h3>
+        <p>{% trans "Kerakli jihozni tanlashda mutaxassis yordam beradi." %}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="aloqa">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-mark"></span>{% trans "Aloqa" %}</p>
+        <h2>{% trans "Biz bilan bog'laning" %}</h2>
+      </div>
+    </div>
+    <div class="about-contact">
+      <div class="about-contact-item">
+        <b>{% trans "Telefon" %}</b>
+        <a href="tel:+998901234567">+998 90 123 45 67</a>
+      </div>
+      <div class="about-contact-item">
+        <b>Telegram</b>
+        <a href="https://t.me/quvvat_uz">@quvvat_uz</a>
+      </div>
+      <div class="about-contact-item">
+        <b>{% trans "Manzil" %}</b>
+        <span>{% trans "Toshkent shahar, O'zbekiston" %}</span>
+      </div>
+      <div class="about-contact-item">
+        <b>{% trans "Ish vaqti" %}</b>
+        <span>{% trans "Har kuni 9:00 dan 19:00 gacha" %}</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

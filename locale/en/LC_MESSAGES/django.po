@@ -24,6 +24,12 @@ msgstr "24 hours"
 msgid "5 yil"
 msgstr "5 years"
 
+msgid "APK yuklab olish"
+msgstr "Download APK"
+
+msgid "Afzalliklar"
+msgstr "Advantages"
+
 msgid "Akkauntingiz bormi?"
 msgstr "Already have an account?"
 
@@ -60,17 +66,35 @@ msgstr "All products"
 msgid "Batafsil"
 msgstr "Learn more"
 
+msgid "Biz bilan bog'laning"
+msgstr "Contact us"
+
+msgid "Biz faqat rasmiy yetkazib beruvchilar bilan ishlaymiz, shuning uchun har bir mahsulot original va sifatli. Maqsadimiz — mijozga ortiqcha vaqtsiz, aniq narx va ishonchli xizmat ko'rsatish."
+msgstr "We work only with official suppliers, so every product is original and high quality. Our goal is fair pricing and reliable service without wasting your time."
+
+msgid "Biz haqimizda"
+msgstr "About us"
+
 msgid "Bo'limlar"
 msgstr "Sections"
 
 msgid "Bo'limlar bo'yicha"
 msgstr "By section"
 
+msgid "Bog'lanish"
+msgstr "Contact"
+
 msgid "Bosh sahifa"
 msgstr "Home"
 
+msgid "Brauzerda ochish"
+msgstr "Open in browser"
+
 msgid "Brauzeringiz lokatsiyani qo'llab-quvvatlamaydi — manzilni qo'lda kiriting."
 msgstr "Your browser does not support geolocation — please enter the address manually."
+
+msgid "Brend"
+msgstr "Brand"
 
 msgid "Bu kategoriyada hozircha mahsulot yo'q."
 msgstr "There are no products in this category yet."
@@ -104,6 +128,9 @@ msgstr "Your order has been received"
 
 msgid "Buyurtmani rasmiylashtirish"
 msgstr "Checkout"
+
+msgid "Buyurtmani sayt yoki mobil ilova orqali bering: katalogdan tanlang, savatga qo'shing va manzilni kiriting. Qolganini biz bajaramiz."
+msgstr "Place an order on the website or in the mobile app: choose from the catalog, add to cart and enter your address. We will do the rest."
 
 msgid "Buyurtmani tasdiqlash"
 msgstr "Confirm order"
@@ -162,6 +189,15 @@ msgstr "Status"
 msgid "Hozircha tugagan"
 msgstr "Out of stock"
 
+msgid "Ilovani yuklab oling"
+msgstr "Download the app"
+
+msgid "Ish vaqti"
+msgstr "Working hours"
+
+msgid "Ishlab chiqarilgan davlat"
+msgstr "Country of origin"
+
 msgid "Ishonch — asosiy quvvat"
 msgstr "Trust is the main power"
 
@@ -183,11 +219,17 @@ msgstr "Total"
 msgid "Kafolat"
 msgstr "Warranty"
 
+msgid "Kafolat muddati"
+msgstr "Warranty period"
+
 msgid "Kamaytirish"
 msgstr "Decrease"
 
 msgid "Katalog"
 msgstr "Catalog"
+
+msgid "Katalog, savat va buyurtmalar — telefoningizda. Android uchun APK yuklab oling yoki saytning web versiyasidan foydalaning."
+msgstr "Catalog, cart and orders — on your phone. Download the Android APK or use the web version of the site."
 
 msgid "Katalogga o'tish"
 msgstr "Go to catalog"
@@ -209,6 +251,9 @@ msgstr "Categories will be added soon."
 
 msgid "Kerakli jihozlarni katalogdan tanlang, savatga qo'shing va buyurtma bering. Qolganini biz bajaramiz."
 msgstr "Choose the equipment you need from the catalog, add it to your cart and place an order. We will take care of the rest."
+
+msgid "Kerakli jihozni tanlashda mutaxassis yordam beradi."
+msgstr "Our specialist helps you choose the right equipment."
 
 msgid "Keyingi banner"
 msgstr "Next banner"
@@ -255,8 +300,14 @@ msgstr "Products will be added soon."
 msgid "Manzil"
 msgstr "Address"
 
+msgid "Maslahat"
+msgstr "Consultation"
+
 msgid "Maslahat kerakmi?"
 msgstr "Need advice?"
+
+msgid "Material"
+msgstr "Material"
 
 msgid "Menyu"
 msgstr "Menu"
@@ -273,6 +324,9 @@ msgstr "Navigation"
 msgid "Nega Quvvat?"
 msgstr "Why Quvvat?"
 
+msgid "Nega bizni tanlashadi?"
+msgstr "Why choose us?"
+
 msgid "No Faol"
 msgstr "Inactive"
 
@@ -281,6 +335,9 @@ msgstr "Name or description"
 
 msgid "Noto`g`ri login yoki parol"
 msgstr "Incorrect login or password"
+
+msgid "O'lcham"
+msgstr "Size"
 
 msgid "O'tgan 7 kun"
 msgstr "Past 7 days"
@@ -327,6 +384,15 @@ msgstr "Search"
 msgid "Qidiruv"
 msgstr "Search"
 
+msgid "Quvvat haqida"
+msgstr "About Quvvat"
+
+msgid "Quvvat ilovasi"
+msgstr "Quvvat app"
+
+msgid "Quvvat — Toshkentdagi santexnika markazi. Uylar va ob'ektlar uchun smesitel, unitaz, vanna, quvur va isitish jihozlarini ombordan, kafolat bilan yetkazib beramiz."
+msgstr "Quvvat is a plumbing center in Tashkent. We deliver mixers, toilets, bathtubs, pipes and heating equipment from stock, with warranty."
+
 msgid "Quvvat — bosh sahifa"
 msgstr "Quvvat — home page"
 
@@ -338,6 +404,9 @@ msgstr "Quvvat — plumbing for homes and facilities: mixers, toilets, bathtubs,
 
 msgid "Rahmat"
 msgstr "Thank you"
+
+msgid "Rang"
+msgstr "Color"
 
 msgid "Rasm"
 msgstr "Photo"
@@ -411,6 +480,9 @@ msgstr "Phone"
 msgid "Telefon raqami"
 msgstr "Phone number"
 
+msgid "Tez orada"
+msgstr "Coming soon"
+
 msgid "Tez orada menejerimiz siz bilan bog'lanadi."
 msgstr "Our manager will contact you shortly."
 
@@ -447,6 +519,9 @@ msgstr "Continue shopping"
 msgid "Xush kelibsiz"
 msgstr "Welcome"
 
+msgid "Xususiyatlar"
+msgstr "Specifications"
+
 msgid "Yangi kelganlar"
 msgstr "New arrivals"
 
@@ -477,6 +552,9 @@ msgstr "No"
 msgid "Yopish"
 msgstr "Close"
 
+msgid "har kuni"
+msgstr "every day"
+
 msgid "kafolat"
 msgstr "warranty"
 
@@ -492,5 +570,11 @@ msgstr "plumbing"
 msgid "so'm"
 msgstr "UZS"
 
+msgid "soat"
+msgstr "hours"
+
 msgid "yetkazish"
 msgstr "delivery"
+
+msgid "yil"
+msgstr "years"

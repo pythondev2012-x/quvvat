@@ -48,6 +48,16 @@ void main() {
         'description_ru': 'Описание',
         'description_en': 'Description',
         'display_description': 'Описание',
+        'brand': 'EPA',
+        'material': 'Laton',
+        'display_material': 'Латунь',
+        'color': 'Xrom',
+        'display_color': 'Хром',
+        'size': '120 mm',
+        'warranty': '5 yil',
+        'display_warranty': '5 лет',
+        'country': 'Germaniya',
+        'display_country': 'Германия',
         'price': 250000,
         'discount_price': 200000,
         'discount_status': true,
@@ -64,6 +74,11 @@ void main() {
       expect(product.discountPercent, 20);
       expect(product.hasDiscount, isTrue);
       expect(product.inStock, isTrue);
+      expect(product.brand, 'EPA');
+      expect(product.displayMaterial, 'Латунь');
+      expect(product.displayColor, 'Хром');
+      expect(product.displayWarranty, '5 лет');
+      expect(product.displayCountry, 'Германия');
     });
   });
 

@@ -1,5 +1,9 @@
 import re
+from asyncio import run_coroutine_threadsafe
+from pathlib import Path
 
+from django.conf import settings
+from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -30,6 +34,23 @@ def index(request):
         'banners': banners,
         'wishlist_ids': _wishlist_ids_for_user(request.user),
     })
+
+
+def about(request):
+    return render(request, 'front/about.html')
+
+
+def download_android(request):
+    """Android APK faylini yuklab beradi."""
+    apk_path = Path(settings.BASE_DIR) / 'downloads' / 'quvvat.apk'
+    if not apk_path.exists():
+        raise Http404(_("Ilova fayli hali yuklanmagan."))
+    return FileResponse(
+        open(apk_path, 'rb'),
+        content_type='application/vnd.android.package-archive',
+        as_attachment=True,
+        filename='quvvat.apk',
+    )
 
 
 def product_detail(request, code):

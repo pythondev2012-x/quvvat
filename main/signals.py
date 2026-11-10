@@ -16,6 +16,14 @@ PRODUCT_TRANSLATION_FIELDS = {
     'name_en',
     'description_ru',
     'description_en',
+    'material_ru',
+    'material_en',
+    'color_ru',
+    'color_en',
+    'warranty_ru',
+    'warranty_en',
+    'country_ru',
+    'country_en',
 }
 CATEGORY_TRANSLATION_FIELDS = {'name_ru', 'name_en'}
 

@@ -4,6 +4,12 @@ from . import views
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('about/', views.about, name='about'),
+    path(
+        'download/android/',
+        views.download_android,
+        name='download_android',
+    ),
     path('all-products/', views.all_products, name='all_products'),
     path(
         'product-detail/<str:code>/',

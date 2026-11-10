@@ -56,6 +56,20 @@ class Product(Code):
     description = models.TextField()
     description_ru = models.TextField(blank=True, default='')
     description_en = models.TextField(blank=True, default='')
+    brand = models.CharField(max_length=120, blank=True, default='')
+    material = models.CharField(max_length=150, blank=True, default='')
+    material_ru = models.CharField(max_length=150, blank=True, default='')
+    material_en = models.CharField(max_length=150, blank=True, default='')
+    color = models.CharField(max_length=100, blank=True, default='')
+    color_ru = models.CharField(max_length=100, blank=True, default='')
+    color_en = models.CharField(max_length=100, blank=True, default='')
+    size = models.CharField(max_length=100, blank=True, default='')
+    warranty = models.CharField(max_length=100, blank=True, default='')
+    warranty_ru = models.CharField(max_length=100, blank=True, default='')
+    warranty_en = models.CharField(max_length=100, blank=True, default='')
+    country = models.CharField(max_length=100, blank=True, default='')
+    country_ru = models.CharField(max_length=100, blank=True, default='')
+    country_en = models.CharField(max_length=100, blank=True, default='')
     price = models.DecimalField(max_digits=10, decimal_places=2)
     discount_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     discount_status = models.BooleanField(default=False)
@@ -70,6 +84,36 @@ class Product(Code):
     @property
     def display_description(self):
         return localized_field(self, 'description')
+
+    @property
+    def display_material(self):
+        return localized_field(self, 'material')
+
+    @property
+    def display_color(self):
+        return localized_field(self, 'color')
+
+    @property
+    def display_warranty(self):
+        return localized_field(self, 'warranty')
+
+    @property
+    def display_country(self):
+        return localized_field(self, 'country')
+
+    @property
+    def has_specs(self):
+        return any(
+            (value or '').strip()
+            for value in (
+                self.brand,
+                self.material,
+                self.color,
+                self.size,
+                self.warranty,
+                self.country,
+            )
+        )
 
     def __str__(self):
         return self.name

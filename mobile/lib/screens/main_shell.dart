@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 import '../l10n/l10n.dart';
 import '../providers/cart_provider.dart';
 import '../providers/shell_controller.dart';
+import '../providers/wishlist_provider.dart';
 import '../theme/app_theme.dart';
 import 'cart_screen.dart';
 import 'catalog_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
+import 'wishlist_screen.dart';
 
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
@@ -18,6 +20,7 @@ class MainShell extends StatelessWidget {
     final controller = context.watch<ShellController>();
     final cart = context.watch<CartProvider>();
     final count = cart.totalQuantity;
+    final wishlistCount = context.watch<WishlistProvider>().items.length;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -26,6 +29,7 @@ class MainShell extends StatelessWidget {
         children: [
           const HomeScreen(),
           const CatalogScreen(),
+          const WishlistScreen(),
           CartScreen(onBrowse: () => controller.select(1)),
           const ProfileScreen(),
         ],
@@ -47,6 +51,21 @@ class MainShell extends StatelessWidget {
               icon: const Icon(Icons.grid_view_outlined),
               selectedIcon: const Icon(Icons.grid_view_rounded),
               label: context.tr('catalog'),
+            ),
+            NavigationDestination(
+              icon: Badge.count(
+                count: wishlistCount,
+                isLabelVisible: wishlistCount > 0,
+                backgroundColor: AppColors.red,
+                child: const Icon(Icons.favorite_border_rounded),
+              ),
+              selectedIcon: Badge.count(
+                count: wishlistCount,
+                isLabelVisible: wishlistCount > 0,
+                backgroundColor: AppColors.red,
+                child: const Icon(Icons.favorite_rounded),
+              ),
+              label: context.tr('wishlist'),
             ),
             NavigationDestination(
               icon: Badge.count(

@@ -42,6 +42,10 @@ class ProductSerializer(serializers.ModelSerializer):
     discount_percent = serializers.SerializerMethodField()
     display_name = serializers.CharField(read_only=True)
     display_description = serializers.CharField(read_only=True)
+    display_material = serializers.CharField(read_only=True)
+    display_color = serializers.CharField(read_only=True)
+    display_warranty = serializers.CharField(read_only=True)
+    display_country = serializers.CharField(read_only=True)
 
     class Meta:
         model = models.Product
@@ -58,6 +62,24 @@ class ProductSerializer(serializers.ModelSerializer):
             'description_ru',
             'description_en',
             'display_description',
+            'brand',
+            'material',
+            'material_ru',
+            'material_en',
+            'display_material',
+            'color',
+            'color_ru',
+            'color_en',
+            'display_color',
+            'size',
+            'warranty',
+            'warranty_ru',
+            'warranty_en',
+            'display_warranty',
+            'country',
+            'country_ru',
+            'country_en',
+            'display_country',
             'price',
             'discount_price',
             'discount_status',

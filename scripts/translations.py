@@ -203,6 +203,52 @@ TRANSLATIONS = {
         'Ma`lumotlarni to`g`ri to`ldiring': 'Заполните данные правильно',
         'Noto`g`ri login yoki parol': 'Неверный логин или пароль',
         'Bu username allaqachon mavjud': 'Это имя пользователя уже занято',
+        'Biz haqimizda': 'О нас',
+        'Quvvat haqida': 'О Quvvat',
+        'Xususiyatlar': 'Характеристики',
+        'Brend': 'Бренд',
+        'Material': 'Материал',
+        'Rang': 'Цвет',
+        "O'lcham": 'Размер',
+        'Kafolat muddati': 'Срок гарантии',
+        'Ishlab chiqarilgan davlat': 'Страна производства',
+        'Quvvat ilovasi': 'Приложение Quvvat',
+        'Ilovani yuklab oling': 'Скачайте приложение',
+        'Katalog, savat va buyurtmalar — telefoningizda. Android uchun APK yuklab oling yoki saytning web versiyasidan foydalaning.': (
+            'Каталог, корзина и заказы — в вашем телефоне. '
+            'Скачайте APK для Android или используйте веб-версию сайта.'
+        ),
+        'APK yuklab olish': 'Скачать APK',
+        'Brauzerda ochish': 'Открыть в браузере',
+        'Tez orada': 'Скоро',
+        'yil': 'лет',
+        'soat': 'часа',
+        'har kuni': 'ежедневно',
+        'Afzalliklar': 'Преимущества',
+        'Nega bizni tanlashadi?': 'Почему выбирают нас?',
+        'Maslahat': 'Консультация',
+        'Kerakli jihozni tanlashda mutaxassis yordam beradi.': (
+            'Специалист поможет выбрать нужное оборудование.'
+        ),
+        "Biz bilan bog'laning": 'Свяжитесь с нами',
+        'Telefon': 'Телефон',
+        'Manzil': 'Адрес',
+        'Ish vaqti': 'Режим работы',
+        'Quvvat — Toshkentdagi santexnika markazi. Uylar va ob\'ektlar uchun smesitel, unitaz, vanna, quvur va isitish jihozlarini ombordan, kafolat bilan yetkazib beramiz.': (
+            'Quvvat — сантехнический центр в Ташкенте. Смесители, унитазы, '
+            'ванны, трубы и отопительное оборудование со склада, с гарантией.'
+        ),
+        'Biz faqat rasmiy yetkazib beruvchilar bilan ishlaymiz, shuning uchun har bir mahsulot original va sifatli. Maqsadimiz — mijozga ortiqcha vaqtsiz, aniq narx va ishonchli xizmat ko\'rsatish.': (
+            'Мы работаем только с официальными поставщиками, поэтому каждый '
+            'товар оригинальный и качественный. Наша цель — точная цена и '
+            'надёжный сервис без лишних затрат времени.'
+        ),
+        'Buyurtmani sayt yoki mobil ilova orqali bering: katalogdan tanlang, savatga qo\'shing va manzilni kiriting. Qolganini biz bajaramiz.': (
+            'Оформите заказ на сайте или в мобильном приложении: выберите в '
+            'каталоге, добавьте в корзину и укажите адрес. Остальное мы '
+            'сделаем сами.'
+        ),
+        "Bog'lanish": 'Связаться',
     },
     'en': {
         '24 soat': '24 hours',
@@ -404,5 +450,52 @@ TRANSLATIONS = {
         'Ma`lumotlarni to`g`ri to`ldiring': 'Please fill in the data correctly',
         'Noto`g`ri login yoki parol': 'Incorrect login or password',
         'Bu username allaqachon mavjud': 'This username is already taken',
+        'Biz haqimizda': 'About us',
+        'Quvvat haqida': 'About Quvvat',
+        'Xususiyatlar': 'Specifications',
+        'Brend': 'Brand',
+        'Material': 'Material',
+        'Rang': 'Color',
+        "O'lcham": 'Size',
+        'Kafolat muddati': 'Warranty period',
+        'Ishlab chiqarilgan davlat': 'Country of origin',
+        'Quvvat ilovasi': 'Quvvat app',
+        'Ilovani yuklab oling': 'Download the app',
+        'Katalog, savat va buyurtmalar — telefoningizda. Android uchun APK yuklab oling yoki saytning web versiyasidan foydalaning.': (
+            'Catalog, cart and orders — on your phone. Download the Android '
+            'APK or use the web version of the site.'
+        ),
+        'APK yuklab olish': 'Download APK',
+        'Brauzerda ochish': 'Open in browser',
+        'Tez orada': 'Coming soon',
+        'yil': 'years',
+        'soat': 'hours',
+        'har kuni': 'every day',
+        'Afzalliklar': 'Advantages',
+        'Nega bizni tanlashadi?': 'Why choose us?',
+        'Maslahat': 'Consultation',
+        'Kerakli jihozni tanlashda mutaxassis yordam beradi.': (
+            'Our specialist helps you choose the right equipment.'
+        ),
+        "Biz bilan bog'laning": 'Contact us',
+        'Telefon': 'Phone',
+        'Manzil': 'Address',
+        'Ish vaqti': 'Working hours',
+        'Quvvat — Toshkentdagi santexnika markazi. Uylar va ob\'ektlar uchun smesitel, unitaz, vanna, quvur va isitish jihozlarini ombordan, kafolat bilan yetkazib beramiz.': (
+            'Quvvat is a plumbing center in Tashkent. We deliver mixers, '
+            'toilets, bathtubs, pipes and heating equipment from stock, '
+            'with warranty.'
+        ),
+        'Biz faqat rasmiy yetkazib beruvchilar bilan ishlaymiz, shuning uchun har bir mahsulot original va sifatli. Maqsadimiz — mijozga ortiqcha vaqtsiz, aniq narx va ishonchli xizmat ko\'rsatish.': (
+            'We work only with official suppliers, so every product is '
+            'original and high quality. Our goal is fair pricing and reliable '
+            'service without wasting your time.'
+        ),
+        'Buyurtmani sayt yoki mobil ilova orqali bering: katalogdan tanlang, savatga qo\'shing va manzilni kiriting. Qolganini biz bajaramiz.': (
+            'Place an order on the website or in the mobile app: choose from '
+            'the catalog, add to cart and enter your address. We will do the '
+            'rest.'
+        ),
+        "Bog'lanish": 'Contact',
     },
 }

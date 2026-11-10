@@ -22,6 +22,80 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int _quantity = 1;
 
+  Widget _specsCard(BuildContext context, Product product) {
+    final rows = <MapEntry<String, String>>[
+      if (product.brand.trim().isNotEmpty)
+        MapEntry(context.tr('brand'), product.brand),
+      if (product.displayMaterial.trim().isNotEmpty)
+        MapEntry(context.tr('material'), product.displayMaterial),
+      if (product.displayColor.trim().isNotEmpty)
+        MapEntry(context.tr('color'), product.displayColor),
+      if (product.size.trim().isNotEmpty)
+        MapEntry(context.tr('size'), product.size),
+      if (product.displayWarranty.trim().isNotEmpty)
+        MapEntry(context.tr('warrantyPeriod'), product.displayWarranty),
+      if (product.displayCountry.trim().isNotEmpty)
+        MapEntry(context.tr('country'), product.displayCountry),
+    ];
+    if (rows.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.tr('specifications'),
+          style: AppText.display(size: 16),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.soft,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+          child: Column(
+            children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          rows[i].key,
+                          style: AppText.body(
+                            size: 13,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          rows[i].value,
+                          textAlign: TextAlign.right,
+                          style: AppText.body(
+                            size: 13,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (i != rows.length - 1)
+                  const Divider(height: 1, color: AppColors.line),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
@@ -188,6 +262,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 18),
+                  _specsCard(context, product),
                   const SizedBox(height: 18),
                   const Divider(),
                   const SizedBox(height: 16),

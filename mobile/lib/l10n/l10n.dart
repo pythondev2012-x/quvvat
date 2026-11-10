@@ -161,6 +161,25 @@ class L10n {
     },
     'quantity': {'uz': 'Soni', 'ru': 'Количество', 'en': 'Quantity'},
     'description': {'uz': 'Tavsif', 'ru': 'Описание', 'en': 'Description'},
+    'specifications': {
+      'uz': 'Xususiyatlar',
+      'ru': 'Характеристики',
+      'en': 'Specifications',
+    },
+    'brand': {'uz': 'Brend', 'ru': 'Бренд', 'en': 'Brand'},
+    'material': {'uz': 'Material', 'ru': 'Материал', 'en': 'Material'},
+    'color': {'uz': 'Rang', 'ru': 'Цвет', 'en': 'Color'},
+    'size': {'uz': "O'lcham", 'ru': 'Размер', 'en': 'Size'},
+    'warrantyPeriod': {
+      'uz': 'Kafolat muddati',
+      'ru': 'Срок гарантии',
+      'en': 'Warranty period',
+    },
+    'country': {
+      'uz': 'Ishlab chiqarilgan davlat',
+      'ru': 'Страна производства',
+      'en': 'Country of origin',
+    },
     'discount': {'uz': 'Chegirma', 'ru': 'Скидка', 'en': 'Discount'},
     'saved': {
       'uz': "Saqlanganlarga qo'shildi",

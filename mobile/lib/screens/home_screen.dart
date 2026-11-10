@@ -23,6 +23,7 @@ import '../widgets/states.dart';
 import 'product_detail_screen.dart';
 import 'product_list_screen.dart';
 import 'settings_screen.dart';
+import 'wishlist_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -268,6 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _header(BuildContext context) {
+    final wishlistCount = context.watch<WishlistProvider>().items.length;
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -304,6 +306,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+              ),
+            ),
+            IconButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const WishlistScreen()),
+                );
+              },
+              icon: Badge.count(
+                count: wishlistCount,
+                isLabelVisible: wishlistCount > 0,
+                backgroundColor: AppColors.red,
+                child: const Icon(Icons.favorite_border_rounded, size: 21),
               ),
             ),
             IconButton(

@@ -68,5 +68,33 @@
       {% endif %}
     </section>
   </div>
+
+  <section class="download-panel reveal">
+    <div class="download-panel-copy">
+      <p class="eyebrow"><span class="eyebrow-mark"></span>{% trans "Quvvat ilovasi" %}</p>
+      <h2>{% trans "Ilovani yuklab oling" %}</h2>
+      <p>{% trans "Katalog, savat va buyurtmalar — telefoningizda. Android uchun APK yuklab oling yoki saytning web versiyasidan foydalaning." %}</p>
+    </div>
+    <div class="download-buttons">
+      <a class="download-btn download-btn--primary" href="{% url 'download_android' %}">
+        <span class="download-btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg>
+        </span>
+        <span class="download-btn-text"><b>Android</b><small>{% trans "APK yuklab olish" %}</small></span>
+      </a>
+      <a class="download-btn" href="{% url 'index' %}">
+        <span class="download-btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        </span>
+        <span class="download-btn-text"><b>Web</b><small>{% trans "Brauzerda ochish" %}</small></span>
+      </a>
+      <span class="download-btn download-btn--soon">
+        <span class="download-btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M21 3l-7 7"/><rect x="3" y="9" width="12" height="12" rx="2"/></svg>
+        </span>
+        <span class="download-btn-text"><b>macOS</b><small>{% trans "Tez orada" %}</small></span>
+      </span>
+    </div>
+  </section>
 </div>
 {% endblock %}

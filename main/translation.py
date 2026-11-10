@@ -142,4 +142,8 @@ def translate_category(category, force=False):
 
 
 def translate_product(product, force=False):
-    return _translate_instance(product, ('name', 'description'), force=force)
+    return _translate_instance(
+        product,
+        ('name', 'description', 'material', 'color', 'warranty', 'country'),
+        force=force,
+    )

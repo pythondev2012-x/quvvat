@@ -54,6 +54,18 @@
         <li><b>{% trans "Kafolat" %}</b><span>{% trans "Rasmiy kafolat bilan" %}</span></li>
       </ul>
 
+      {% if product.has_specs %}
+        <h2 class="detail-sub">{% trans "Xususiyatlar" %}</h2>
+        <ul class="detail-specs">
+          {% if product.brand %}<li><b>{% trans "Brend" %}</b><span>{{ product.brand }}</span></li>{% endif %}
+          {% if product.display_material %}<li><b>{% trans "Material" %}</b><span>{{ product.display_material }}</span></li>{% endif %}
+          {% if product.display_color %}<li><b>{% trans "Rang" %}</b><span>{{ product.display_color }}</span></li>{% endif %}
+          {% if product.size %}<li><b>{% trans "O'lcham" %}</b><span>{{ product.size }}</span></li>{% endif %}
+          {% if product.display_warranty %}<li><b>{% trans "Kafolat muddati" %}</b><span>{{ product.display_warranty }}</span></li>{% endif %}
+          {% if product.display_country %}<li><b>{% trans "Ishlab chiqarilgan davlat" %}</b><span>{{ product.display_country }}</span></li>{% endif %}
+        </ul>
+      {% endif %}
+
       <h2 class="detail-sub">{% trans "Tavsif" %}</h2>
       <p class="detail-desc">{{ product.display_description|linebreaksbr }}</p>
     </div>

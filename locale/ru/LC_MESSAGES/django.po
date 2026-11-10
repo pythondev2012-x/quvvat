@@ -24,6 +24,12 @@ msgstr "24 часа"
 msgid "5 yil"
 msgstr "5 лет"
 
+msgid "APK yuklab olish"
+msgstr "Скачать APK"
+
+msgid "Afzalliklar"
+msgstr "Преимущества"
+
 msgid "Akkauntingiz bormi?"
 msgstr "Уже есть аккаунт?"
 
@@ -60,17 +66,35 @@ msgstr "Все товары"
 msgid "Batafsil"
 msgstr "Подробнее"
 
+msgid "Biz bilan bog'laning"
+msgstr "Свяжитесь с нами"
+
+msgid "Biz faqat rasmiy yetkazib beruvchilar bilan ishlaymiz, shuning uchun har bir mahsulot original va sifatli. Maqsadimiz — mijozga ortiqcha vaqtsiz, aniq narx va ishonchli xizmat ko'rsatish."
+msgstr "Мы работаем только с официальными поставщиками, поэтому каждый товар оригинальный и качественный. Наша цель — точная цена и надёжный сервис без лишних затрат времени."
+
+msgid "Biz haqimizda"
+msgstr "О нас"
+
 msgid "Bo'limlar"
 msgstr "Разделы"
 
 msgid "Bo'limlar bo'yicha"
 msgstr "По разделам"
 
+msgid "Bog'lanish"
+msgstr "Связаться"
+
 msgid "Bosh sahifa"
 msgstr "Главная"
 
+msgid "Brauzerda ochish"
+msgstr "Открыть в браузере"
+
 msgid "Brauzeringiz lokatsiyani qo'llab-quvvatlamaydi — manzilni qo'lda kiriting."
 msgstr "Ваш браузер не поддерживает геолокацию — введите адрес вручную."
+
+msgid "Brend"
+msgstr "Бренд"
 
 msgid "Bu kategoriyada hozircha mahsulot yo'q."
 msgstr "В этой категории пока нет товаров."
@@ -104,6 +128,9 @@ msgstr "Ваш заказ принят"
 
 msgid "Buyurtmani rasmiylashtirish"
 msgstr "Оформление заказа"
+
+msgid "Buyurtmani sayt yoki mobil ilova orqali bering: katalogdan tanlang, savatga qo'shing va manzilni kiriting. Qolganini biz bajaramiz."
+msgstr "Оформите заказ на сайте или в мобильном приложении: выберите в каталоге, добавьте в корзину и укажите адрес. Остальное мы сделаем сами."
 
 msgid "Buyurtmani tasdiqlash"
 msgstr "Подтвердить заказ"
@@ -162,6 +189,15 @@ msgstr "Статус"
 msgid "Hozircha tugagan"
 msgstr "Пока нет в наличии"
 
+msgid "Ilovani yuklab oling"
+msgstr "Скачайте приложение"
+
+msgid "Ish vaqti"
+msgstr "Режим работы"
+
+msgid "Ishlab chiqarilgan davlat"
+msgstr "Страна производства"
+
 msgid "Ishonch — asosiy quvvat"
 msgstr "Доверие — главная сила"
 
@@ -183,11 +219,17 @@ msgstr "Итого"
 msgid "Kafolat"
 msgstr "Гарантия"
 
+msgid "Kafolat muddati"
+msgstr "Срок гарантии"
+
 msgid "Kamaytirish"
 msgstr "Уменьшить"
 
 msgid "Katalog"
 msgstr "Каталог"
+
+msgid "Katalog, savat va buyurtmalar — telefoningizda. Android uchun APK yuklab oling yoki saytning web versiyasidan foydalaning."
+msgstr "Каталог, корзина и заказы — в вашем телефоне. Скачайте APK для Android или используйте веб-версию сайта."
 
 msgid "Katalogga o'tish"
 msgstr "Перейти в каталог"
@@ -209,6 +251,9 @@ msgstr "Категории скоро появятся."
 
 msgid "Kerakli jihozlarni katalogdan tanlang, savatga qo'shing va buyurtma bering. Qolganini biz bajaramiz."
 msgstr "Выберите нужное оборудование в каталоге, добавьте в корзину и оформите заказ. Остальное мы сделаем сами."
+
+msgid "Kerakli jihozni tanlashda mutaxassis yordam beradi."
+msgstr "Специалист поможет выбрать нужное оборудование."
 
 msgid "Keyingi banner"
 msgstr "Следующий баннер"
@@ -255,8 +300,14 @@ msgstr "Товары скоро появятся."
 msgid "Manzil"
 msgstr "Адрес"
 
+msgid "Maslahat"
+msgstr "Консультация"
+
 msgid "Maslahat kerakmi?"
 msgstr "Нужна консультация?"
+
+msgid "Material"
+msgstr "Материал"
 
 msgid "Menyu"
 msgstr "Меню"
@@ -273,6 +324,9 @@ msgstr "Навигация"
 msgid "Nega Quvvat?"
 msgstr "Почему Quvvat?"
 
+msgid "Nega bizni tanlashadi?"
+msgstr "Почему выбирают нас?"
+
 msgid "No Faol"
 msgstr "Неактивный"
 
@@ -281,6 +335,9 @@ msgstr "Название или описание"
 
 msgid "Noto`g`ri login yoki parol"
 msgstr "Неверный логин или пароль"
+
+msgid "O'lcham"
+msgstr "Размер"
 
 msgid "O'tgan 7 kun"
 msgstr "Последние 7 дней"
@@ -327,6 +384,15 @@ msgstr "Поиск"
 msgid "Qidiruv"
 msgstr "Поиск"
 
+msgid "Quvvat haqida"
+msgstr "О Quvvat"
+
+msgid "Quvvat ilovasi"
+msgstr "Приложение Quvvat"
+
+msgid "Quvvat — Toshkentdagi santexnika markazi. Uylar va ob'ektlar uchun smesitel, unitaz, vanna, quvur va isitish jihozlarini ombordan, kafolat bilan yetkazib beramiz."
+msgstr "Quvvat — сантехнический центр в Ташкенте. Смесители, унитазы, ванны, трубы и отопительное оборудование со склада, с гарантией."
+
 msgid "Quvvat — bosh sahifa"
 msgstr "Quvvat — главная страница"
 
@@ -338,6 +404,9 @@ msgstr "Quvvat — сантехника для дома и объектов: с�
 
 msgid "Rahmat"
 msgstr "Спасибо"
+
+msgid "Rang"
+msgstr "Цвет"
 
 msgid "Rasm"
 msgstr "Фото"
@@ -411,6 +480,9 @@ msgstr "Телефон"
 msgid "Telefon raqami"
 msgstr "Номер телефона"
 
+msgid "Tez orada"
+msgstr "Скоро"
+
 msgid "Tez orada menejerimiz siz bilan bog'lanadi."
 msgstr "Наш менеджер скоро свяжется с вами."
 
@@ -447,6 +519,9 @@ msgstr "Продолжить покупки"
 msgid "Xush kelibsiz"
 msgstr "Добро пожаловать"
 
+msgid "Xususiyatlar"
+msgstr "Характеристики"
+
 msgid "Yangi kelganlar"
 msgstr "Новинки"
 
@@ -477,6 +552,9 @@ msgstr "Нет"
 msgid "Yopish"
 msgstr "Закрыть"
 
+msgid "har kuni"
+msgstr "ежедневно"
+
 msgid "kafolat"
 msgstr "гарантия"
 
@@ -492,5 +570,11 @@ msgstr "сантехника"
 msgid "so'm"
 msgstr "сум"
 
+msgid "soat"
+msgstr "часа"
+
 msgid "yetkazish"
 msgstr "доставка"
+
+msgid "yil"
+msgstr "лет"

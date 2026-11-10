@@ -11,6 +11,16 @@ class Product {
     required this.displayName,
     required this.description,
     required this.displayDescription,
+    required this.brand,
+    required this.material,
+    required this.displayMaterial,
+    required this.color,
+    required this.displayColor,
+    required this.size,
+    required this.warranty,
+    required this.displayWarranty,
+    required this.country,
+    required this.displayCountry,
     required this.price,
     required this.discountPrice,
     required this.discountStatus,
@@ -28,6 +38,16 @@ class Product {
   final String displayName;
   final String description;
   final String displayDescription;
+  final String brand;
+  final String material;
+  final String displayMaterial;
+  final String color;
+  final String displayColor;
+  final String size;
+  final String warranty;
+  final String displayWarranty;
+  final String country;
+  final String displayCountry;
   final double price;
   final double? discountPrice;
   final bool discountStatus;
@@ -56,6 +76,25 @@ class Product {
       displayDescription: asString(
         json['display_description'],
         asString(json['description']),
+      ),
+      brand: asString(json['brand']),
+      material: asString(json['material']),
+      displayMaterial: asString(
+        json['display_material'],
+        asString(json['material']),
+      ),
+      color: asString(json['color']),
+      displayColor: asString(json['display_color'], asString(json['color'])),
+      size: asString(json['size']),
+      warranty: asString(json['warranty']),
+      displayWarranty: asString(
+        json['display_warranty'],
+        asString(json['warranty']),
+      ),
+      country: asString(json['country']),
+      displayCountry: asString(
+        json['display_country'],
+        asString(json['country']),
       ),
       price: price,
       discountPrice: discountRaw == null ? null : asDouble(discountRaw),
