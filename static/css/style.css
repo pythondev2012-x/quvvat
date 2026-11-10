@@ -1326,6 +1326,9 @@ h1, h2, h3, p { margin: 0; }
   background: var(--white);
   box-shadow: 8px 8px 0 var(--paper-2);
 }
+.profile-form .btn {
+  margin-top: .5rem;
+}
 
 /* Profil */
 .profile-layout {
@@ -1758,8 +1761,8 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  margin: 2.4rem 0 1rem;
-  padding: 1.8rem;
+  margin: 4rem 0 1rem;
+  padding: 2rem;
   background: var(--ink);
   color: var(--white);
   border-radius: var(--radius);
@@ -1775,24 +1778,25 @@ h1, h2, h3, p { margin: 0; }
 .download-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: .7rem;
+  gap: .85rem;
 }
 .download-btn {
   display: inline-flex;
   align-items: center;
-  gap: .7rem;
-  min-width: 168px;
-  padding: .7rem .9rem;
+  gap: .85rem;
+  min-width: 180px;
+  padding: .85rem 1.1rem;
   background: var(--ink-2);
   color: var(--white);
-  border: 1px solid var(--line-dark);
+  border: 2px solid var(--line-dark);
   border-radius: var(--radius);
-  transition: transform .22s var(--ease), background .22s, border-color .22s;
+  transition: transform .22s var(--ease), background .22s, border-color .22s, box-shadow .22s var(--ease);
 }
 .download-btn:hover {
   background: var(--red);
   border-color: var(--red);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 4px 4px 0 rgba(255, 255, 255, .15);
 }
 .download-btn--primary {
   background: var(--red);
