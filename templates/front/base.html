@@ -60,7 +60,6 @@
         <nav class="nav" aria-label="{% trans 'Asosiy menyu' %}">
           <a href="{% url 'all_products' %}">{% trans "Katalog" %}</a>
           <a href="{% url 'about' %}">{% trans "Biz haqimizda" %}</a>
-          <a href="{% url 'wishlist' %}">{% trans "Saqlanganlar" %}</a>
           {% if user.is_authenticated %}
             <a href="{% url 'profile' %}">{% trans "Profil" %}</a>
             <a href="{% url 'logout' %}">{% trans "Chiqish" %}</a>
