@@ -207,7 +207,7 @@ h1, h2, h3, p { margin: 0; }
   border-bottom-color: var(--ink);
   box-shadow: 0 14px 30px -26px rgba(11, 11, 12, .8);
 }
-.header-row { display: flex; align-items: center; gap: 1.8rem; padding: .95rem 0; }
+.header-row { display: flex; align-items: center; gap: 2.2rem; padding: .95rem 0; }
 .logo { display: flex; align-items: center; gap: .7rem; flex: none; }
 .logo-mark {
   display: grid;
