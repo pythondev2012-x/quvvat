@@ -11,7 +11,7 @@
       <h1>{% trans "Katalog" %}</h1>
     </div>
     <div class="page-head-actions">
-      <p class="muted">{% blocktrans with count=products|length %}{{ count }} ta mahsulot{% endblocktrans %}</p>
+      <p class="muted">{% blocktrans with count=total_products %}{{ count }} ta mahsulot{% endblocktrans %}</p>
     </div>
   </div>
 
@@ -60,13 +60,14 @@
     </aside>
 
     <section>
-      <div class="product-grid">
+      <div class="product-grid product-grid--4" id="products">
         {% for product in products %}
           {% include "front/_card.html" %}
         {% empty %}
           <p class="empty">{% trans "Hech narsa topilmadi. Filtrni o'zgartirib ko'ring." %}</p>
         {% endfor %}
       </div>
+      {% include "front/_pagination.html" %}
     </section>
   </div>
 </div>

@@ -148,6 +148,9 @@ TRANSLATIONS = {
         "Savat bo'sh.": 'Корзина пуста.',
         'Savatga': 'В корзину',
         "Savatga qo'shish": 'Добавить в корзину',
+        'Sahifalar': 'Страницы',
+        'Oldingi sahifa': 'Предыдущая страница',
+        'Keyingi sahifa': 'Следующая страница',
         'Shaxsiy kabinet': 'Личный кабинет',
         'Smesitel · Unitaz · Vanna': 'Смеситель · Унитаз · Ванна',
         'Smesitel, unitaz, vanna, quvur va isitish jihozlari. Ombordan, kafolat bilan, tez yetkazib beramiz.': (
@@ -400,6 +403,9 @@ TRANSLATIONS = {
         "Savat bo'sh.": 'Your cart is empty.',
         'Savatga': 'To cart',
         "Savatga qo'shish": 'Add to cart',
+        'Sahifalar': 'Pages',
+        'Oldingi sahifa': 'Previous page',
+        'Keyingi sahifa': 'Next page',
         'Shaxsiy kabinet': 'Account',
         'Smesitel · Unitaz · Vanna': 'Mixer · Toilet · Bathtub',
         'Smesitel, unitaz, vanna, quvur va isitish jihozlari. Ombordan, kafolat bilan, tez yetkazib beramiz.': (

@@ -264,6 +264,9 @@ msgstr "Our specialist helps you choose the right equipment."
 msgid "Keyingi banner"
 msgstr "Next banner"
 
+msgid "Keyingi sahifa"
+msgstr "Next page"
+
 msgid "Kirish"
 msgstr "Log in"
 
@@ -363,6 +366,9 @@ msgstr "Delivery across Uzbekistan"
 msgid "Oldingi banner"
 msgstr "Previous banner"
 
+msgid "Oldingi sahifa"
+msgstr "Previous page"
+
 msgid "Omborda bor: %(count)s dona"
 msgstr "In stock: %(count)s pcs."
 
@@ -431,6 +437,9 @@ msgstr "With official warranty"
 
 msgid "Ro'yxatdan o'tish"
 msgstr "Sign up"
+
+msgid "Sahifalar"
+msgstr "Pages"
 
 msgid "Sana"
 msgstr "Date"

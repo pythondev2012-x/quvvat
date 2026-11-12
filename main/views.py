@@ -3,6 +3,7 @@ from asyncio import run_coroutine_threadsafe
 from pathlib import Path
 
 from django.conf import settings
+from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
@@ -12,11 +13,17 @@ from django.db.models import Q
 from django.utils.translation import gettext as _
 
 from .models import Banner, Product, Category, WishList, Cart, CartProduct, User
-from .selectors import grouped_products
 from .tasks import queue_order_notification
 
 
 USERNAME_MAX_LENGTH = 150
+PRODUCTS_PER_PAGE = 20
+
+
+def _paginate_products(request, products, per_page=PRODUCTS_PER_PAGE):
+    """Mahsulotlarni har sahifada 20 tadan (4 ustun × 5 qator) ajratadi."""
+    paginator = Paginator(products, per_page)
+    return paginator, paginator.get_page(request.GET.get('page'))
 
 
 def _wishlist_ids_for_user(user):
@@ -53,10 +60,16 @@ def index(request):
     top_categories = Category.objects.filter(is_active=True)[:7]
     latest_products = Product.objects.all().order_by('-created_at')[:2]
     banners = Banner.objects.select_related('product_1').order_by('id')
+    paginator, products_page = _paginate_products(
+        request,
+        Product.objects.select_related('category').order_by('-created_at'),
+    )
     return render(request, 'front/index.html', {
         'categories': categories,
         'top_categories': top_categories,
-        'product_sections': grouped_products(limit=8),
+        'products': products_page,
+        'page_obj': products_page,
+        'total_products': paginator.count,
         'latest_products': latest_products,
         'banners': banners,
         'wishlist_ids': _wishlist_ids_for_user(request.user),
@@ -134,16 +147,27 @@ def all_products(request):
             pass
 
     categories = Category.objects.all()
+    paginator, products_page = _paginate_products(request, products)
     return render(request, 'front/all-products.html', {
-        'products': products,
+        'products': products_page,
+        'page_obj': products_page,
+        'total_products': paginator.count,
         'categories': categories,
         'wishlist_ids': _wishlist_ids_for_user(request.user),
     })
 
 
 def category_filter(request, category_id):
-    products = Product.objects.filter(category_id=category_id).order_by('-created_at')
-    return render(request, 'front/category_filter.html', {'products': products, 'wishlist_ids': _wishlist_ids_for_user(request.user)})
+    category = get_object_or_404(Category, pk=category_id)
+    products = Product.objects.filter(category=category).order_by('-created_at')
+    paginator, products_page = _paginate_products(request, products)
+    return render(request, 'front/category_filter.html', {
+        'products': products_page,
+        'page_obj': products_page,
+        'total_products': paginator.count,
+        'category': category,
+        'wishlist_ids': _wishlist_ids_for_user(request.user),
+    })
 
 
 def register(request):

@@ -1,0 +1,34 @@
+{% load i18n query_extras %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="{% trans 'Sahifalar' %}">
+  {% if page_obj.has_previous %}
+    <a class="pagination-arrow" href="{% page_url page_obj.previous_page_number %}#products" aria-label="{% trans 'Oldingi sahifa' %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+  {% else %}
+    <span class="pagination-arrow is-disabled" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>
+    </span>
+  {% endif %}
+
+  {% for number in page_obj|page_window %}
+    {% if not number %}
+      <span class="pagination-ellipsis" aria-hidden="true">…</span>
+    {% elif number == page_obj.number %}
+      <span class="pagination-page is-current" aria-current="page">{{ number }}</span>
+    {% else %}
+      <a class="pagination-page" href="{% page_url number %}#products">{{ number }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a class="pagination-arrow" href="{% page_url page_obj.next_page_number %}#products" aria-label="{% trans 'Keyingi sahifa' %}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+  {% else %}
+    <span class="pagination-arrow is-disabled" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>
+    </span>
+  {% endif %}
+</nav>
+{% endif %}

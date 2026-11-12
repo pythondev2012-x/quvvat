@@ -264,6 +264,9 @@ msgstr "Специалист поможет выбрать нужное обор
 msgid "Keyingi banner"
 msgstr "Следующий баннер"
 
+msgid "Keyingi sahifa"
+msgstr "Следующая страница"
+
 msgid "Kirish"
 msgstr "Войти"
 
@@ -363,6 +366,9 @@ msgstr "Доставка по всему Узбекистану"
 msgid "Oldingi banner"
 msgstr "Предыдущий баннер"
 
+msgid "Oldingi sahifa"
+msgstr "Предыдущая страница"
+
 msgid "Omborda bor: %(count)s dona"
 msgstr "В наличии: %(count)s шт."
 
@@ -431,6 +437,9 @@ msgstr "С официальной гарантией"
 
 msgid "Ro'yxatdan o'tish"
 msgstr "Регистрация"
+
+msgid "Sahifalar"
+msgstr "Страницы"
 
 msgid "Sana"
 msgstr "Дата"

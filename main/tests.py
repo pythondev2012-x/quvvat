@@ -317,6 +317,39 @@ class WebsiteResilienceTests(TestCase):
 
 
 @override_settings(AUTO_TRANSLATE=False)
+class ProductPaginationTests(TestCase):
+    def setUp(self):
+        self.category = Category.objects.create(name='Pagination kategoriya')
+        Product.objects.bulk_create([
+            Product(
+                category=self.category,
+                name=f'Mahsulot {index:02d}',
+                description='Test',
+                price='50000.00',
+                count=1,
+            )
+            for index in range(25)
+        ])
+
+    def test_homepage_shows_20_products_and_next_page(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context['products']), 20)
+        self.assertContains(response, 'class="pagination"')
+        self.assertContains(response, 'page=2')
+
+        response = self.client.get('/?page=2')
+        self.assertEqual(len(response.context['products']), 5)
+
+    def test_catalog_pagination_keeps_filters(self):
+        response = self.client.get('/all-products/?q=Mahsulot&page=2')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context['products']), 5)
+        self.assertEqual(response.context['total_products'], 25)
+        self.assertContains(response, 'q=Mahsulot')
+
+
+@override_settings(AUTO_TRANSLATE=False)
 class CartAccessTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user(
