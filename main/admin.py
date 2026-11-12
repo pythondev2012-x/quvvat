@@ -2,11 +2,20 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.db.models import Count
 from django.utils.html import format_html
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from . import models
 from .translation import translate_category, translate_product
+
+
+STATUS_TONES = {
+    1: "idle",
+    2: "packing",
+    3: "shipping",
+    4: "done",
+    5: "returned",
+}
 
 
 def _money(value):
@@ -193,6 +202,71 @@ class ProductAdmin(ModelAdmin):
         return format_html(
             '<span class="qv-stock qv-stock--{}">{}</span>', tone, label
         )
+
+
+class CartProductInline(TabularInline):
+    model = models.CartProduct
+    extra = 0
+    readonly_fields = ["total_price", "discount_price"]
+    show_change_link = True
+    autocomplete_fields = ["product"]
+
+
+@admin.register(models.Cart)
+class CartAdmin(ModelAdmin):
+    list_display = [
+        "code_short",
+        "user",
+        "status_badge",
+        "date",
+        "items_count",
+        "total_display",
+    ]
+    list_filter = ["status", ("date", admin.DateFieldListFilter)]
+    search_fields = ["code", "user__username", "user__phone"]
+    readonly_fields = [
+        "code",
+        "date",
+        "cart_total_price",
+        "discount_total_price",
+        "count_product",
+    ]
+    date_hierarchy = "date"
+    list_select_related = ["user"]
+    list_per_page = 30
+    inlines = [CartProductInline]
+    actions = ["mark_shipping", "mark_delivered"]
+
+    @admin.display(description="Kod", ordering="code")
+    def code_short(self, obj):
+        return str(obj.code)[:8]
+
+    @admin.display(description="Holat", ordering="status")
+    def status_badge(self, obj):
+        tone = STATUS_TONES.get(obj.status, "idle")
+        return format_html(
+            '<span class="qv-badge qv-badge--{}">{}</span>',
+            tone,
+            obj.get_status_display(),
+        )
+
+    @admin.display(description="Mahsulot", ordering="date")
+    def items_count(self, obj):
+        return f"{obj.count_product} ta"
+
+    @admin.display(description="Summa", ordering="date")
+    def total_display(self, obj):
+        return format_html("<b>{}</b> <small>so‘m</small>", _money(obj.cart_total_price))
+
+    @admin.action(description="Yo‘lda deb belgilash")
+    def mark_shipping(self, request, queryset):
+        updated = queryset.update(status=3)
+        self.message_user(request, f"{updated} ta buyurtma «Yo‘lda» holatiga o‘tkazildi.")
+
+    @admin.action(description="Yetkazilgan deb belgilash")
+    def mark_delivered(self, request, queryset):
+        updated = queryset.update(status=4)
+        self.message_user(request, f"{updated} ta buyurtma «Yetkazilgan» deb belgilandi.")
 
 
 @admin.register(models.Banner)

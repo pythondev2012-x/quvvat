@@ -180,16 +180,6 @@ UNFOLD = {
                         'badge_variant': 'default',
                         'badge_style': 'solid',
                     },
-                    {
-                        'title': 'Savat qatorlari',
-                        'icon': 'shopping_basket',
-                        'link': reverse_lazy('admin:main_cartproduct_changelist'),
-                    },
-                    {
-                        'title': 'Saqlanganlar',
-                        'icon': 'favorite',
-                        'link': reverse_lazy('admin:main_wishlist_changelist'),
-                    },
                 ],
             },
             {
