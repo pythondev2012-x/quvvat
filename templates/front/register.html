@@ -11,10 +11,10 @@
   <form method="post">
     {% csrf_token %}
     <label class="field">{% trans "Login" %}
-      <input type="text" name="username" required autocomplete="username">
+      <input type="text" name="username" value="{{ username|default:'' }}" required autocomplete="username">
     </label>
     <label class="field">{% trans "Telefon raqami" %}
-      <input type="tel" name="phone" placeholder="+998 90 123 45 67" autocomplete="tel">
+      <input type="tel" name="phone" value="{{ phone|default:'' }}" placeholder="+998 90 123 45 67" autocomplete="tel">
     </label>
     <label class="field">{% trans "Parol" %}
       <input type="password" name="password" required autocomplete="new-password">

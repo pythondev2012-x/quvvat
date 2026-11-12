@@ -96,8 +96,14 @@ msgstr "Your browser does not support geolocation — please enter the address m
 msgid "Brend"
 msgstr "Brand"
 
+msgid "Bu email allaqachon ro'yxatdan o'tgan"
+msgstr "This email is already registered"
+
 msgid "Bu kategoriyada hozircha mahsulot yo'q."
 msgstr "There are no products in this category yet."
+
+msgid "Bu login allaqachon band"
+msgstr "This login is already taken"
 
 msgid "Bu oy"
 msgstr "This month"
@@ -266,6 +272,12 @@ msgstr "Increase"
 
 msgid "Login"
 msgstr "Login"
+
+msgid "Login 150 belgidan oshmasligi kerak"
+msgstr "Login must not exceed 150 characters"
+
+msgid "Login bo'sh bo'lmasligi kerak"
+msgstr "Login must not be empty"
 
 msgid "Lokatsiya aniqlanmoqda…"
 msgstr "Detecting location…"
@@ -479,6 +491,9 @@ msgstr "Phone"
 
 msgid "Telefon raqami"
 msgstr "Phone number"
+
+msgid "Telefon raqami juda uzun"
+msgstr "Phone number is too long"
 
 msgid "Tez orada"
 msgstr "Coming soon"

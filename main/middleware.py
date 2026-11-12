@@ -15,18 +15,23 @@ class ApiAcceptLanguageMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.path.startswith('/api/'):
-            header = request.headers.get('Accept-Language', '')
-            for chunk in header.split(','):
-                candidate = chunk.split(';', 1)[0].strip().lower()
-                if not candidate or candidate == '*':
-                    continue
-                try:
-                    language = get_supported_language_variant(candidate)
-                except LookupError:
-                    continue
-                translation.activate(language)
-                request.LANGUAGE_CODE = language
-                break
+        previous_language = translation.get_language()
+        try:
+            if request.path.startswith('/api/'):
+                header = request.headers.get('Accept-Language', '')
+                for chunk in header.split(','):
+                    candidate = chunk.split(';', 1)[0].strip().lower()
+                    if not candidate or candidate == '*':
+                        continue
+                    try:
+                        language = get_supported_language_variant(candidate)
+                    except LookupError:
+                        continue
+                    translation.activate(language)
+                    request.LANGUAGE_CODE = language
+                    break
 
-        return self.get_response(request)
+            return self.get_response(request)
+        finally:
+            # Boshqa so'rovlarga til "sizib ketmasligi" uchun avvalgi tilni qaytaramiz.
+            translation.activate(previous_language)

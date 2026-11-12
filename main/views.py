@@ -7,6 +7,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.translation import gettext as _
 
@@ -15,10 +16,36 @@ from .selectors import grouped_products
 from .tasks import queue_order_notification
 
 
+USERNAME_MAX_LENGTH = 150
+
+
 def _wishlist_ids_for_user(user):
     if not getattr(user, 'is_authenticated', False):
         return []
     return list(WishList.objects.filter(user=user).values_list('product_id', flat=True))
+
+
+def _duplicate_username_message(username):
+    """Login band bo'lganda foydalanuvchiga tushunarli xabar qaytaradi."""
+    if '@' in (username or ''):
+        return _("Bu email allaqachon ro'yxatdan o'tgan")
+    return _("Bu login allaqachon band")
+
+
+def _validate_username(value, exclude_pk=None):
+    """Login/emailni tekshiradi. Xato bo'lsa (None, xabar) qaytaradi."""
+    username = (value or '').strip()
+    if not username:
+        return None, _("Login bo'sh bo'lmasligi kerak")
+    if len(username) > USERNAME_MAX_LENGTH:
+        return None, _("Login 150 belgidan oshmasligi kerak")
+
+    queryset = User.objects.filter(username__iexact=username)
+    if exclude_pk is not None:
+        queryset = queryset.exclude(pk=exclude_pk)
+    if queryset.exists():
+        return None, _duplicate_username_message(username)
+    return username, None
 
 
 def index(request):
@@ -86,7 +113,15 @@ def all_products(request):
             | Q(category__name_en__icontains=q)
         )
     if category:
-        products = products.filter(category_id=category)
+        # Noto'g'ri (raqam bo'lmagan) qiymat 500 xato bermasligi kerak.
+        if str(category).isdigit():
+            products = products.filter(category_id=category)
+        else:
+            products = products.filter(
+                Q(category__name__iexact=category)
+                | Q(category__name_ru__iexact=category)
+                | Q(category__name_en__iexact=category)
+            )
     if min_price:
         try:
             products = products.filter(price__gte=float(min_price))
@@ -114,16 +149,42 @@ def category_filter(request, category_id):
 def register(request):
     if request.method != 'POST':
         return render(request, 'front/register.html')
-    username = request.POST.get('username')
-    phone = request.POST.get('phone')
-    password = request.POST.get('password')
-    confirm = request.POST.get('confirm_password')
-    if not username or not password or password != confirm:
-        return render(request, 'front/register.html', {'error': _('Ma`lumotlarni to`g`ri to`ldiring')})
-    user = User.objects.create_user(username=username, password=password)
-    user.phone = phone
-    user.save()
-    user = authenticate(username=username, password=password)
+
+    raw_username = (request.POST.get('username') or '').strip()
+    phone = (request.POST.get('phone') or '').strip()
+    password = request.POST.get('password') or ''
+    confirm = request.POST.get('confirm_password') or ''
+
+    form_data = {'username': raw_username, 'phone': phone}
+    if not raw_username or not password or password != confirm:
+        return render(request, 'front/register.html', {
+            'error': _('Ma`lumotlarni to`g`ri to`ldiring'),
+            **form_data,
+        })
+    if len(phone) > 150:
+        return render(request, 'front/register.html', {
+            'error': _('Telefon raqami juda uzun'),
+            **form_data,
+        })
+
+    username, error = _validate_username(raw_username)
+    if error:
+        return render(request, 'front/register.html', {'error': error, **form_data})
+
+    try:
+        with transaction.atomic():
+            user = User.objects.create_user(username=username, password=password)
+            if phone:
+                user.phone = phone
+                user.save(update_fields=['phone'])
+    except IntegrityError:
+        # Bir vaqtda ikki marta yuborilganda ham 500 xato chiqmasligi kerak.
+        return render(request, 'front/register.html', {
+            'error': _duplicate_username_message(username),
+            **form_data,
+        })
+
+    user = authenticate(request, username=username, password=password)
     if user:
         login(request, user)
     return redirect('index')
@@ -150,21 +211,38 @@ def log_out(request):
 def profile(request):
     if request.method == 'POST':
         u = request.user
-        new_username = request.POST.get('username', u.username)
-        if new_username != u.username:
-            if User.objects.filter(username=new_username).exists():
-                return render(request, 'front/profile.html', {
-                    'orders': Cart.objects.filter(user=request.user).exclude(status=1).order_by('-date'),
-                    'error': _('Bu username allaqachon mavjud')
-                })
-            u.username = new_username
+        username, error = _validate_username(
+            request.POST.get('username'), exclude_pk=u.pk
+        )
+        if error:
+            return render(request, 'front/profile.html', {
+                'orders': Cart.objects.filter(user=request.user)
+                .exclude(status=1)
+                .order_by('-date'),
+                'error': error,
+            })
+
+        u.username = username
         u.first_name = request.POST.get('first_name', u.first_name)
         u.last_name = request.POST.get('last_name', u.last_name)
         u.phone = request.POST.get('phone', u.phone)
         u.address = request.POST.get('address', u.address)
         if request.FILES.get('photo'):
             u.photo = request.FILES.get('photo')
-        u.save()
+        try:
+            with transaction.atomic():
+                u.save()
+        except IntegrityError:
+            # Boshqa foydalanuvchi shu lahzada bir xil loginni olib qo'ygan bo'lishi mumkin.
+            u.refresh_from_db()
+            return render(request, 'front/profile.html', {
+                'orders': Cart.objects.filter(user=request.user)
+                .exclude(status=1)
+                .order_by('-date'),
+                'error': _duplicate_username_message(username),
+            })
+        return redirect('profile')
+
     # show user's past orders (exclude active cart status=1)
     orders = Cart.objects.filter(user=request.user).exclude(status=1).order_by('-date')
     return render(request, 'front/profile.html', {
@@ -219,20 +297,32 @@ def add_to_cart(request, product_code):
 
 @login_required(login_url='login')
 def cart_product_count_pilus(request, cartproduct_code):
-    cp = get_object_or_404(CartProduct, code=cartproduct_code)
-    cp.count += 1
-    cp.save()
+    with transaction.atomic():
+        cp = get_object_or_404(
+            CartProduct.objects.select_for_update(),
+            code=cartproduct_code,
+            cart__user=request.user,
+            cart__status=1,
+        )
+        cp.count += 1
+        cp.save(update_fields=['count'])
     return redirect('cart')
 
 
 @login_required(login_url='login')
 def cart_product_count_minus(request, cartproduct_code):
-    cp = get_object_or_404(CartProduct, code=cartproduct_code)
-    if cp.count > 1:
-        cp.count -= 1
-        cp.save()
-    else:
-        cp.delete()
+    with transaction.atomic():
+        cp = get_object_or_404(
+            CartProduct.objects.select_for_update(),
+            code=cartproduct_code,
+            cart__user=request.user,
+            cart__status=1,
+        )
+        if cp.count > 1:
+            cp.count -= 1
+            cp.save(update_fields=['count'])
+        else:
+            cp.delete()
     return redirect('cart')
 
 
@@ -242,18 +332,30 @@ def cart_personal(request):
     cart_products = CartProduct.objects.filter(cart=cart).select_related('product')
     if request.method == 'POST':
         u = request.user
-        new_username = request.POST.get('username', u.username)
-        if new_username != u.username:
-            if User.objects.filter(username=new_username).exists():
-                return render(request, 'front/cart-personal.html', {
-                    'cart': cart,
-                    'cart_products': cart_products,
-                    'error': _('Bu username allaqachon mavjud')
-                })
-            u.username = new_username
+        username, error = _validate_username(
+            request.POST.get('username'), exclude_pk=u.pk
+        )
+        if error:
+            return render(request, 'front/cart-personal.html', {
+                'cart': cart,
+                'cart_products': cart_products,
+                'error': error,
+            })
+
+        u.username = username
         u.address = request.POST.get('address', u.address)
         u.phone = request.POST.get('phone', u.phone)
-        u.save()
+        try:
+            with transaction.atomic():
+                u.save()
+        except IntegrityError:
+            u.refresh_from_db()
+            return render(request, 'front/cart-personal.html', {
+                'cart': cart,
+                'cart_products': cart_products,
+                'error': _duplicate_username_message(username),
+            })
+
         latitude = request.POST.get('latitude', '').strip()
         longitude = request.POST.get('longitude', '').strip()
         if latitude and longitude:
@@ -278,19 +380,41 @@ def cart_personal(request):
 
 @login_required(login_url='login')
 def order(request, cart_code):
-    cart = get_object_or_404(Cart, code=cart_code, user=request.user, status=1)
-    cart_products = CartProduct.objects.filter(cart=cart).select_related('product')
-    for item in cart_products:
-        if item.product:
-            item.product.count = max(0, item.product.count - item.count)
-            item.product.save()
-    cart.status = 2
-    cart.save()
+    with transaction.atomic():
+        cart = get_object_or_404(
+            Cart.objects.select_for_update(),
+            code=cart_code,
+            user=request.user,
+            status=1,
+        )
+        cart_products = list(
+            CartProduct.objects.filter(cart=cart).select_related('product')
+        )
+
+        product_ids = [
+            item.product_id for item in cart_products if item.product_id
+        ]
+        products = {
+            product.pk: product
+            for product in Product.objects.select_for_update().filter(
+                pk__in=product_ids
+            )
+        }
+        for item in cart_products:
+            product = products.get(item.product_id)
+            if product is not None:
+                product.count = max(0, product.count - item.count)
+                product.save(update_fields=['count'])
+
+        cart.status = 2
+        cart.save(update_fields=['status'])
+        item_ids = [item.pk for item in cart_products]
+
     latitude = request.session.pop('order_latitude', None)
     longitude = request.session.pop('order_longitude', None)
     queue_order_notification(
         cart.pk,
-        [item.pk for item in cart_products],
+        item_ids,
         latitude=latitude,
         longitude=longitude,
     )

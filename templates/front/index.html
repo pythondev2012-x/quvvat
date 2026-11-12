@@ -44,7 +44,7 @@
               <a class="banner-slide{% if forloop.first %} is-active{% endif %}"
                  href="{% if b.product_1 %}{% url 'product_detail' b.product_1.code %}{% else %}{% url 'all_products' %}{% endif %}"
                  {% if not forloop.first %}aria-hidden="true" tabindex="-1"{% endif %}>
-                <img src="{{ b.image.url }}" alt="{{ b.title }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+                {% if b.image %}<img src="{{ b.image.url }}" alt="{{ b.title }}"{% if not forloop.first %} loading="lazy"{% endif %}>{% endif %}
                 <span class="banner-shade" aria-hidden="true"></span>
                 <span class="banner-copy">
                   <b class="banner-title">{{ b.title }}</b>

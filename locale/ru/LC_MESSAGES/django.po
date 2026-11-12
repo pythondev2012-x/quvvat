@@ -96,8 +96,14 @@ msgstr "Ваш браузер не поддерживает геолокацию
 msgid "Brend"
 msgstr "Бренд"
 
+msgid "Bu email allaqachon ro'yxatdan o'tgan"
+msgstr "Эта электронная почта уже зарегистрирована"
+
 msgid "Bu kategoriyada hozircha mahsulot yo'q."
 msgstr "В этой категории пока нет товаров."
+
+msgid "Bu login allaqachon band"
+msgstr "Этот логин уже занят"
 
 msgid "Bu oy"
 msgstr "Этот месяц"
@@ -266,6 +272,12 @@ msgstr "Увеличить"
 
 msgid "Login"
 msgstr "Логин"
+
+msgid "Login 150 belgidan oshmasligi kerak"
+msgstr "Логин не должен превышать 150 символов"
+
+msgid "Login bo'sh bo'lmasligi kerak"
+msgstr "Логин не должен быть пустым"
 
 msgid "Lokatsiya aniqlanmoqda…"
 msgstr "Определение местоположения…"
@@ -479,6 +491,9 @@ msgstr "Телефон"
 
 msgid "Telefon raqami"
 msgstr "Номер телефона"
+
+msgid "Telefon raqami juda uzun"
+msgstr "Номер телефона слишком длинный"
 
 msgid "Tez orada"
 msgstr "Скоро"

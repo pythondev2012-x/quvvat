@@ -1,9 +1,17 @@
 from django.contrib.auth import authenticate, get_user_model
+from django.db import IntegrityError
 from rest_framework import serializers
 
 from . import models
 
 User = get_user_model()
+
+
+def duplicate_username_message(username):
+    """Login band bo'lganda ko'rsatiladigan xabar."""
+    if '@' in (username or ''):
+        return "Bu email allaqachon ro'yxatdan o'tgan."
+    return "Bu login allaqachon band."
 
 
 class SafeImageField(serializers.ImageField):
@@ -130,11 +138,12 @@ class UserSerializer(serializers.ModelSerializer):
 
     def validate_username(self, value):
         request = self.context.get('request')
-        queryset = User.objects.filter(username=value)
+        value = (value or '').strip()
+        queryset = User.objects.filter(username__iexact=value)
         if request is not None and request.user.is_authenticated:
             queryset = queryset.exclude(pk=request.user.pk)
         if queryset.exists():
-            raise serializers.ValidationError("Bu login allaqachon band.")
+            raise serializers.ValidationError(duplicate_username_message(value))
         return value
 
 
@@ -147,8 +156,9 @@ class RegisterSerializer(serializers.Serializer):
     confirm_password = serializers.CharField(write_only=True)
 
     def validate_username(self, value):
-        if User.objects.filter(username=value).exists():
-            raise serializers.ValidationError("Bu login allaqachon band.")
+        value = (value or '').strip()
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError(duplicate_username_message(value))
         return value
 
     def validate(self, attrs):
@@ -161,7 +171,15 @@ class RegisterSerializer(serializers.Serializer):
     def create(self, validated_data):
         validated_data.pop('confirm_password', None)
         password = validated_data.pop('password')
-        return User.objects.create_user(password=password, **validated_data)
+        try:
+            return User.objects.create_user(password=password, **validated_data)
+        except IntegrityError:
+            # Bir vaqtda yuborilgan ikkinchi so'rov ham 500 bo'lmasligi kerak.
+            raise serializers.ValidationError({
+                'username': duplicate_username_message(
+                    validated_data.get('username', '')
+                )
+            })
 
 
 class LoginSerializer(serializers.Serializer):
@@ -276,11 +294,12 @@ class CheckoutSerializer(serializers.Serializer):
 
     def validate_username(self, value):
         request = self.context.get('request')
-        queryset = User.objects.filter(username=value)
+        value = (value or '').strip()
+        queryset = User.objects.filter(username__iexact=value)
         if request is not None and request.user.is_authenticated:
             queryset = queryset.exclude(pk=request.user.pk)
         if queryset.exists():
-            raise serializers.ValidationError("Bu login allaqachon band.")
+            raise serializers.ValidationError(duplicate_username_message(value))
         return value
 
     def validate(self, attrs):

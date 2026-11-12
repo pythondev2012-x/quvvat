@@ -15,6 +15,7 @@
   <div class="cart-layout">
     <form class="profile-form" method="post">
       {% csrf_token %}
+      {% if error %}<p class="alert">{{ error }}</p>{% endif %}
       <label class="field">{% trans "Ism yoki login" %}
         <input type="text" name="username" value="{{ user.username }}" required>
       </label>

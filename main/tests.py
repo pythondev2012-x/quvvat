@@ -1,10 +1,11 @@
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils.translation import override
 from rest_framework.test import APIClient
 
-from .models import Cart, Category, Product
+from .models import Cart, CartProduct, Category, Product, User
 from .translation import translate_product
 
 
@@ -218,3 +219,230 @@ class AutoTranslationTests(TestCase):
         self.assertEqual(
             response.data['category']['display_name'], '[ru] Unitazlar'
         )
+
+
+@override_settings(AUTO_TRANSLATE=False)
+class RegistrationSecurityTests(TestCase):
+    def setUp(self):
+        self.existing = User.objects.create_user(
+            username='Thebestprogrammer0@outlook.com', password='secret123'
+        )
+
+    def _register(self, username, password='secret123', confirm=None):
+        return self.client.post(
+            reverse('register'),
+            {
+                'username': username,
+                'phone': '',
+                'password': password,
+                'confirm_password': password if confirm is None else confirm,
+            },
+        )
+
+    def test_duplicate_email_registration_shows_friendly_error(self):
+        response = self._register('Thebestprogrammer0@outlook.com')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Bu email allaqachon ro')
+        self.assertEqual(
+            User.objects.filter(
+                username__iexact='Thebestprogrammer0@outlook.com'
+            ).count(),
+            1,
+        )
+
+    def test_duplicate_email_is_detected_case_insensitively(self):
+        response = self._register('THEBESTPROGRAMMER0@OUTLOOK.COM')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Bu email allaqachon ro')
+
+    def test_duplicate_plain_login_shows_login_error(self):
+        User.objects.create_user(username='mijoz', password='secret123')
+
+        response = self._register('mijoz')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Bu login allaqachon band")
+
+    def test_blank_login_is_rejected(self):
+        response = self._register('   ')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Ma`lumotlarni to`g`ri to`ldiring')
+
+    def test_profile_rejects_taken_username(self):
+        User.objects.create_user(username='mijoz', password='secret123')
+        self.client.force_login(self.existing)
+
+        response = self.client.post(
+            reverse('profile'),
+            {
+                'username': 'mijoz',
+                'first_name': 'Ali',
+                'last_name': 'Valiyev',
+                'phone': '',
+                'address': '',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Bu login allaqachon band")
+        self.existing.refresh_from_db()
+        self.assertEqual(self.existing.username, 'Thebestprogrammer0@outlook.com')
+
+
+@override_settings(AUTO_TRANSLATE=False)
+class WebsiteResilienceTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name='Test kategoriya')
+        Product.objects.create(
+            category=category,
+            name='Test mahsulot',
+            description='Test',
+            price='50000.00',
+            count=1,
+        )
+
+    def test_catalog_survives_invalid_filter_values(self):
+        for query in (
+            '?category=not-a-number',
+            '?category=999999',
+            '?min_price=abc&max_price=abc',
+            '?price=abc',
+        ):
+            with self.subTest(query=query):
+                response = self.client.get(f'/all-products/{query}')
+                self.assertEqual(response.status_code, 200)
+
+
+@override_settings(AUTO_TRANSLATE=False)
+class CartAccessTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username='owner', password='secret123'
+        )
+        self.other = User.objects.create_user(
+            username='other', password='secret123'
+        )
+        self.category = Category.objects.create(name='Test kategoriya')
+        self.product = Product.objects.create(
+            category=self.category,
+            name='Test mahsulot',
+            description='Test',
+            price='50000.00',
+            count=10,
+        )
+        self.cart = Cart.objects.create(user=self.owner)
+        self.item = CartProduct.objects.create(
+            cart=self.cart, product=self.product, count=2
+        )
+
+    def test_other_user_cannot_increase_cart_item_count(self):
+        self.client.force_login(self.other)
+
+        response = self.client.get(
+            reverse('cart_product_count_pilus', args=[self.item.code])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.count, 2)
+
+    def test_other_user_cannot_decrease_cart_item_count(self):
+        self.client.force_login(self.other)
+
+        response = self.client.get(
+            reverse('cart_product_count_minus', args=[self.item.code])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.count, 2)
+
+    def test_other_user_cannot_access_order(self):
+        self.client.force_login(self.other)
+
+        response = self.client.get(
+            reverse('order', args=[str(self.cart.code)])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.cart.refresh_from_db()
+        self.assertEqual(self.cart.status, 1)
+
+
+@override_settings(AUTO_TRANSLATE=False)
+class ApiSecurityTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username='api_user', password='secret123'
+        )
+        self.category = Category.objects.create(name='Test kategoriya')
+        self.product = Product.objects.create(
+            category=self.category,
+            name='Test mahsulot',
+            description='Test',
+            price='50000.00',
+            count=10,
+        )
+
+    def test_private_endpoints_require_authentication(self):
+        for path in (
+            '/api/cart/',
+            '/api/orders/',
+            '/api/wishlist/',
+            '/api/auth/me/',
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertIn(response.status_code, (401, 403))
+
+    def test_anonymous_cannot_change_cart(self):
+        response = self.client.post(
+            '/api/cart/items/',
+            {'product_code': str(self.product.code), 'count': 1},
+            format='json',
+        )
+
+        self.assertIn(response.status_code, (401, 403))
+
+    def test_public_catalog_stays_open_and_json_only(self):
+        response = self.client.get('/api/products/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('application/json', response['Content-Type'])
+
+        # Brauzer interfeysi o'chirilgan: HTML so'roviga 406 qaytadi.
+        html_response = self.client.get(
+            '/api/products/', HTTP_ACCEPT='text/html'
+        )
+        self.assertEqual(html_response.status_code, 406)
+
+    def test_api_root_and_docs_are_staff_only(self):
+        for path in ('/api/', '/swagger/', '/redoc/'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertIn(response.status_code, (401, 403))
+
+        staff = User.objects.create_user(
+            username='staff', password='secret123', is_staff=True
+        )
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get('/api/').status_code, 200)
+        self.assertEqual(self.client.get('/swagger/').status_code, 200)
+
+    def test_api_duplicate_registration_returns_friendly_400(self):
+        response = self.client.post(
+            '/api/auth/register/',
+            {
+                'username': 'api_user',
+                'password': 'secret123',
+                'confirm_password': 'secret123',
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('login allaqachon band', str(response.data['username'][0]))

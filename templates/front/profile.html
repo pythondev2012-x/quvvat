@@ -15,6 +15,7 @@
   <div class="profile-layout">
     <form class="profile-form" method="post" enctype="multipart/form-data">
       {% csrf_token %}
+      {% if error %}<p class="alert">{{ error }}</p>{% endif %}
       <div class="avatar">
         {% if user.photo %}
           <img src="{{ user.photo.url }}" alt="{% trans 'Profil rasmi' %}">

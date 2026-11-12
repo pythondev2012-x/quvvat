@@ -1,15 +1,22 @@
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, pagination, status
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import models, serializers
 from .selectors import grouped_products
+from .serializers import duplicate_username_message
 from .tasks import queue_order_notification
+
+
+class StandardResultsSetPagination(pagination.PageNumberPagination):
+    page_size = 20
+    page_size_query_param = 'page_size'
+    max_page_size = 100
 
 
 def get_active_cart(user):
@@ -56,7 +63,9 @@ def add_product_to_cart(cart, product, count):
 
 
 class ApiRootView(APIView):
-    permission_classes = [permissions.AllowAny]
+    """API hujjati faqat xodimlar uchun ochiq."""
+
+    permission_classes = [permissions.IsAdminUser]
 
     def get(self, request):
         return Response(
@@ -99,6 +108,7 @@ class CategoryDetailView(generics.RetrieveAPIView):
 class ProductListView(generics.ListAPIView):
     serializer_class = serializers.ProductSerializer
     permission_classes = [permissions.AllowAny]
+    pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
         queryset = models.Product.objects.select_related('category').order_by(
@@ -391,50 +401,79 @@ class CheckoutView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        cart = models.Cart.objects.filter(user=request.user, status=1).first()
-        if cart is None:
-            return Response(
-                {'detail': "Faol savat topilmadi."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        items = list(
-            models.CartProduct.objects.filter(cart=cart).select_related('product')
-        )
-        if not items:
-            return Response(
-                {'detail': "Savat bo'sh."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
         latitude = data.get('latitude')
         longitude = data.get('longitude')
-        item_ids = [item.pk for item in items]
         user = request.user
-        updated_fields = []
 
-        for field in ('username', 'phone', 'address'):
-            if field in data:
-                setattr(user, field, data[field])
-                updated_fields.append(field)
+        try:
+            with transaction.atomic():
+                # Savatni qulflaymiz — ikki marta bosilganda buyurtma ikki marta
+                # yaratilmasligi va qoldiq ikki marta kamaymasligi uchun.
+                cart = (
+                    models.Cart.objects.select_for_update()
+                    .filter(user=user, status=1)
+                    .first()
+                )
+                if cart is None:
+                    return Response(
+                        {'detail': "Faol savat topilmadi."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
 
-        with transaction.atomic():
-            if updated_fields:
-                user.save(update_fields=updated_fields)
+                items = list(
+                    models.CartProduct.objects.filter(cart=cart)
+                    .select_related('product')
+                )
+                if not items:
+                    return Response(
+                        {'detail': "Savat bo'sh."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
 
-            for item in items:
-                if item.product_id:
-                    item.product.count = max(0, item.product.count - item.count)
-                    item.product.save(update_fields=['count'])
+                item_ids = [item.pk for item in items]
+                updated_fields = []
 
-            cart.status = 2
-            cart.save(update_fields=['status'])
+                for field in ('username', 'phone', 'address'):
+                    if field in data:
+                        setattr(user, field, data[field])
+                        updated_fields.append(field)
 
-            transaction.on_commit(
-                lambda: queue_order_notification(
-                    cart.pk, item_ids, latitude=latitude, longitude=longitude
-                ),
-                robust=True,
+                if updated_fields:
+                    user.save(update_fields=updated_fields)
+
+                product_ids = [
+                    item.product_id for item in items if item.product_id
+                ]
+                products = {
+                    product.pk: product
+                    for product in models.Product.objects.select_for_update().filter(
+                        pk__in=product_ids
+                    )
+                }
+                for item in items:
+                    product = products.get(item.product_id)
+                    if product is not None:
+                        product.count = max(0, product.count - item.count)
+                        product.save(update_fields=['count'])
+
+                cart.status = 2
+                cart.save(update_fields=['status'])
+
+                transaction.on_commit(
+                    lambda: queue_order_notification(
+                        cart.pk, item_ids, latitude=latitude, longitude=longitude
+                    ),
+                    robust=True,
+                )
+        except IntegrityError:
+            # Bir vaqtda bir xil login tanlangan bo'lsa, 500 o'rniga 400 qaytaramiz.
+            return Response(
+                {
+                    'username': [
+                        duplicate_username_message(data.get('username', ''))
+                    ]
+                },
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         return cart_response(request, cart, status_code=status.HTTP_201_CREATED)
