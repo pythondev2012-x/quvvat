@@ -1,4 +1,4 @@
-{% load i18n query_extras %}
+{% load i18n i18n_extras %}
 {% if page_obj.paginator.num_pages > 1 %}
 <nav class="pagination" aria-label="{% trans 'Sahifalar' %}">
   {% if page_obj.has_previous %}
