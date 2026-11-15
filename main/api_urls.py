@@ -60,4 +60,22 @@ urlpatterns = [
         api_views.OrderDetailView.as_view(),
         name='api-order-detail',
     ),
+
+    # POS (faqat xodimlar)
+    path('pos/scan/', api_views.PosScanView.as_view(), name='api-pos-scan'),
+    path(
+        'pos/sales/',
+        api_views.PosSaleListView.as_view(),
+        name='api-pos-sales',
+    ),
+    path(
+        'pos/sales/create/',
+        api_views.PosSaleCreateView.as_view(),
+        name='api-pos-sale-create',
+    ),
+    path(
+        'pos/sales/<str:code>/',
+        api_views.PosSaleDetailView.as_view(),
+        name='api-pos-sale-detail',
+    ),
 ]

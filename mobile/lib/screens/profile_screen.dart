@@ -13,6 +13,7 @@ import '../widgets/app_logo.dart';
 import '../widgets/language_sheet.dart';
 import 'login_screen.dart';
 import 'orders_screen.dart';
+import 'pos_screen.dart';
 import 'register_screen.dart';
 import 'settings_screen.dart';
 import 'wishlist_screen.dart';
@@ -56,6 +57,18 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
               ),
+              if (auth.user?.isStaff == true)
+                _menuTile(
+                  context,
+                  icon: Icons.point_of_sale_rounded,
+                  iconColor: AppColors.red,
+                  title: context.tr('posTitle'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PosScreen()),
+                    );
+                  },
+                ),
             ],
             _menuTile(
               context,
@@ -113,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Center(
               child: Text(
-                'Quvvat · ${context.tr('version')} 1.0.0',
+                'Quvvat · ${context.tr('version')} 1.2.0',
                 style: AppText.body(size: 11, color: AppColors.muted),
               ),
             ),

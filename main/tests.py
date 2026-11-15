@@ -479,3 +479,112 @@ class ApiSecurityTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertIn('login allaqachon band', str(response.data['username'][0]))
+
+
+@override_settings(AUTO_TRANSLATE=False)
+class PosApiTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.staff = User.objects.create_user(
+            username='pos_staff', password='secret123', is_staff=True
+        )
+        self.customer = User.objects.create_user(
+            username='pos_customer', password='secret123'
+        )
+        self.category = Category.objects.create(name='POS kategoriya')
+        self.product = Product.objects.create(
+            category=self.category,
+            name='POS mahsulot',
+            description='POS test',
+            price='100000.00',
+            discount_price='90000.00',
+            discount_status=True,
+            count=5,
+        )
+
+    def test_product_barcode_is_generated_and_valid(self):
+        self.assertIsNotNone(self.product.barcode)
+        self.assertEqual(len(self.product.barcode), 13)
+        self.assertTrue(self.product.barcode.isdigit())
+        body, digit = self.product.barcode[:12], self.product.barcode[-1]
+        total = sum(
+            (1 if index % 2 == 0 else 3) * int(value)
+            for index, value in enumerate(body)
+        )
+        self.assertEqual(str((10 - total % 10) % 10), digit)
+
+    def test_pos_requires_staff(self):
+        self.assertIn(
+            self.client.post(
+                '/api/pos/scan/',
+                {'barcode': self.product.barcode},
+                format='json',
+            ).status_code,
+            (401, 403),
+        )
+        self.client.force_authenticate(self.customer)
+        self.assertIn(
+            self.client.post(
+                '/api/pos/scan/',
+                {'barcode': self.product.barcode},
+                format='json',
+            ).status_code,
+            (401, 403),
+        )
+
+    def test_scan_returns_product(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.post(
+            '/api/pos/scan/',
+            {'barcode': self.product.barcode},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['barcode'], self.product.barcode)
+        self.assertEqual(response.data['display_name'], 'POS mahsulot')
+
+    def test_sale_decrements_stock_and_uses_discount_price(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.post(
+            '/api/pos/sales/create/',
+            {
+                'payment_type': 'cash',
+                'items': [
+                    {'barcode': self.product.barcode, 'count': 2},
+                ],
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(str(response.data['total']), '180000.00')
+        self.assertEqual(response.data['items_count'], 2)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.count, 3)
+        self.assertEqual(str(response.data['items'][0]['price']), '90000.00')
+
+    def test_sale_rejects_insufficient_stock(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.post(
+            '/api/pos/sales/create/',
+            {
+                'payment_type': 'card',
+                'items': [
+                    {'barcode': self.product.barcode, 'count': 99},
+                ],
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.count, 5)
+        self.assertFalse(
+            self.product.__class__.objects.get(
+                pk=self.product.pk
+            ).saleitem_set.exists()
+        )
+
+    def test_profile_exposes_is_staff(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.get('/api/auth/me/')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['is_staff'])

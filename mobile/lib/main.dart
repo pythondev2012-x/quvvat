@@ -32,6 +32,8 @@ Future<void> main() async {
   if (auth.isLoggedIn) {
     cart.refresh();
     wishlist.refresh();
+    // Staff huquqini (POS bo'limi) yangilab turamiz — UI kutmaydi.
+    auth.refreshProfile();
   }
 
   runApp(

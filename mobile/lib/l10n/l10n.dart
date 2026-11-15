@@ -492,6 +492,129 @@ class L10n {
       'en': 'Price ↓',
     },
     'nameAZ': {'uz': 'Nomi A-Z', 'ru': 'Название A-Z', 'en': 'Name A-Z'},
+    'posTitle': {'uz': 'Sotuv / POS', 'ru': 'Продажи / POS', 'en': 'Sales / POS'},
+    'posStaffOnly': {
+      'uz': "Bu bo'lim faqat do'kon xodimlari uchun.",
+      'ru': 'Этот раздел доступен только сотрудникам магазина.',
+      'en': 'This section is available to store staff only.',
+    },
+    'posScanHint': {
+      'uz': "Shtrix-kodni kameraga tuting yoki qo'lda kiriting",
+      'ru': 'Наведите штрих-код на камеру или введите вручную',
+      'en': 'Point the camera at a barcode or enter it manually',
+    },
+    'posBarcode': {
+      'uz': 'Shtrix-kod',
+      'ru': 'Штрих-код',
+      'en': 'Barcode',
+    },
+    'posAdd': {
+      'uz': "Qo'shish",
+      'ru': 'Добавить',
+      'en': 'Add',
+    },
+    'posCartEmpty': {
+      'uz': "Savat bo'sh. Mahsulotni skanerlang.",
+      'ru': 'Корзина пуста. Отсканируйте товар.',
+      'en': 'Cart is empty. Scan a product.',
+    },
+    'posPayment': {
+      'uz': "To'lov turi",
+      'ru': 'Способ оплаты',
+      'en': 'Payment type',
+    },
+    'posCash': {'uz': 'Naqd', 'ru': 'Наличные', 'en': 'Cash'},
+    'posCard': {'uz': 'Karta', 'ru': 'Карта', 'en': 'Card'},
+    'posTransfer': {
+      'uz': "O'tkazma",
+      'ru': 'Перевод',
+      'en': 'Transfer',
+    },
+    'posSell': {'uz': 'Sotish', 'ru': 'Продать', 'en': 'Sell'},
+    'posSelling': {
+      'uz': 'Sotilmoqda...',
+      'ru': 'Продажа...',
+      'en': 'Selling...',
+    },
+    'posSaleDone': {
+      'uz': 'Sotuv yakunlandi',
+      'ru': 'Продажа завершена',
+      'en': 'Sale completed',
+    },
+    'posReceipt': {'uz': 'Chek', 'ru': 'Чек', 'en': 'Receipt'},
+    'posNewSale': {
+      'uz': 'Yangi sotuv',
+      'ru': 'Новая продажа',
+      'en': 'New sale',
+    },
+    'posHistory': {
+      'uz': 'Sotuvlar tarixi',
+      'ru': 'История продаж',
+      'en': 'Sales history',
+    },
+    'posNoSales': {
+      'uz': "Hozircha sotuvlar yo'q",
+      'ru': 'Пока нет продаж',
+      'en': 'No sales yet',
+    },
+    'posToday': {'uz': 'Bugun', 'ru': 'Сегодня', 'en': 'Today'},
+    'posAllTime': {
+      'uz': 'Barchasi',
+      'ru': 'Все время',
+      'en': 'All time',
+    },
+    'posNotFound': {
+      'uz': "Bu shtrix-kod bo'yicha mahsulot topilmadi",
+      'ru': 'Товар с таким штрих-кодом не найден',
+      'en': 'No product found for this barcode',
+    },
+    'posOutOfStock': {
+      'uz': "Omborda qolmagan",
+      'ru': 'Нет в наличии',
+      'en': 'Out of stock',
+    },
+    'posMaxStock': {
+      'uz': "Ombordagi miqdordan ko'p qo'shib bo'lmaydi",
+      'ru': 'Нельзя добавить больше, чем есть на складе',
+      'en': 'Cannot add more than the available stock',
+    },
+    'posClearCart': {
+      'uz': 'Savatni tozalash',
+      'ru': 'Очистить корзину',
+      'en': 'Clear cart',
+    },
+    'posSeller': {
+      'uz': 'Sotuvchi',
+      'ru': 'Продавец',
+      'en': 'Seller',
+    },
+    'posStockLeft': {
+      'uz': 'Qoldiq',
+      'ru': 'Остаток',
+      'en': 'Stock',
+    },
+    'posScanError': {
+      'uz': 'Kamerani ishga tushirib bo\'lmadi',
+      'ru': 'Не удалось запустить камеру',
+      'en': 'Could not start the camera',
+    },
+    'posScannerPaused': {
+      'uz': "Skaner to'xtatildi",
+      'ru': 'Сканер приостановлен',
+      'en': 'Scanner paused',
+    },
+    'posDate': {'uz': 'Sana', 'ru': 'Дата', 'en': 'Date'},
+    'posDelete': {'uz': "O'chirish", 'ru': 'Удалить', 'en': 'Remove'},
+    'posTorch': {
+      'uz': 'Chiroq',
+      'ru': 'Фонарик',
+      'en': 'Flashlight',
+    },
+    'posSaleConfirmed': {
+      'uz': 'Sotuv yakunlandi va ombor yangilandi',
+      'ru': 'Продажа завершена, склад обновлён',
+      'en': 'Sale completed and stock updated',
+    },
   };
 }
 

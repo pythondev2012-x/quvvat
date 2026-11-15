@@ -67,6 +67,23 @@ class AuthProvider extends ChangeNotifier {
     await _applySession(asMap(data));
   }
 
+  /// Profilni serverdan yangilaydi (is_staff kabi maydonlar uchun).
+  Future<void> refreshProfile() async {
+    if (!isLoggedIn) {
+      return;
+    }
+    try {
+      final data = await _api.get('/auth/me/');
+      if (data is Map) {
+        _user = AppUser.fromJson(asMap(data));
+        await _persistUser();
+        notifyListeners();
+      }
+    } catch (_) {
+      // Serverga ulanib bo'lmasa, saqlangan profil qoladi.
+    }
+  }
+
   Future<void> updateProfile({
     String? username,
     String? email,

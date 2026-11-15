@@ -11,6 +11,7 @@ class AppUser {
     required this.address,
     required this.photo,
     required this.dateJoined,
+    this.isStaff = false,
   });
 
   final int id;
@@ -22,6 +23,9 @@ class AppUser {
   final String address;
   final String? photo;
   final String? dateJoined;
+
+  /// Xodimlar mobil POS (sotuv) bo'limiga kira oladi.
+  final bool isStaff;
 
   String get fullName {
     final combined = '$firstName $lastName'.trim();
@@ -46,6 +50,7 @@ class AppUser {
       dateJoined: json['date_joined'] == null
           ? null
           : asString(json['date_joined']),
+      isStaff: asBool(json['is_staff']),
     );
   }
 
@@ -60,6 +65,7 @@ class AppUser {
       'address': address,
       'photo': photo,
       'date_joined': dateJoined,
+      'is_staff': isStaff,
     };
   }
 }

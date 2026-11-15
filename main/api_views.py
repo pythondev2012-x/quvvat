@@ -1,9 +1,13 @@
+from decimal import Decimal
+
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import generics, permissions, pagination, status
 from rest_framework.authtoken.models import Token
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -83,6 +87,8 @@ class ApiRootView(APIView):
                 'cart': request.build_absolute_uri(reverse('api-cart')),
                 'orders': request.build_absolute_uri(reverse('api-orders')),
                 'checkout': request.build_absolute_uri(reverse('api-checkout')),
+                'pos_scan': request.build_absolute_uri(reverse('api-pos-scan')),
+                'pos_sales': request.build_absolute_uri(reverse('api-pos-sales')),
             }
         )
 
@@ -477,3 +483,145 @@ class CheckoutView(APIView):
             )
 
         return cart_response(request, cart, status_code=status.HTTP_201_CREATED)
+
+
+class PosScanView(APIView):
+    """Shtrix-kod bo'yicha mahsulotni topadi (faqat xodimlar)."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def post(self, request):
+        barcode = str(request.data.get('barcode') or '').strip()
+        if not barcode:
+            return Response(
+                {'detail': "Shtrix-kod yuborilmadi."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        product = (
+            models.Product.objects.select_related('category')
+            .filter(barcode=barcode)
+            .first()
+        )
+        if product is None:
+            return Response(
+                {'detail': "Bu shtrix-kod bo'yicha mahsulot topilmadi."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(
+            serializers.PosProductSerializer(
+                product, context={'request': request}
+            ).data
+        )
+
+
+class PosSaleListView(generics.ListAPIView):
+    """So'nggi sotuvlar ro'yxati (faqat xodimlar)."""
+
+    serializer_class = serializers.PosSaleSerializer
+    permission_classes = [permissions.IsAdminUser]
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        queryset = (
+            models.Sale.objects.select_related('seller')
+            .prefetch_related('items')
+            .order_by('-created_at')
+        )
+        if self.request.query_params.get('today') in ('1', 'true', 'yes'):
+            queryset = queryset.filter(created_at__date=timezone.localdate())
+        return queryset
+
+
+class PosSaleCreateView(APIView):
+    """POS sotuvini yaratadi va ombor qoldig'ini atomik kamaytiradi."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def post(self, request):
+        serializer = serializers.PosSaleCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        barcodes = [item['barcode'] for item in data['items']]
+
+        with transaction.atomic():
+            products = {
+                product.barcode: product
+                for product in models.Product.objects.select_for_update()
+                .select_related('category')
+                .filter(barcode__in=barcodes)
+            }
+            missing = [code for code in barcodes if code not in products]
+            if missing:
+                raise ValidationError(
+                    {
+                        'items': (
+                            "Mahsulot topilmadi: " + ', '.join(missing)
+                        )
+                    }
+                )
+
+            sale = models.Sale.objects.create(
+                seller=request.user,
+                payment_type=data['payment_type'],
+                note=data.get('note', ''),
+            )
+            total = Decimal('0')
+            for item in data['items']:
+                product = products[item['barcode']]
+                quantity = item['count']
+                if product.count < quantity:
+                    raise ValidationError(
+                        {
+                            'items': (
+                                f"{product.name}: omborda {product.count} ta "
+                                f"qoldi, {quantity} ta so'raldi."
+                            )
+                        }
+                    )
+                price = (
+                    product.discount_price
+                    if product.discount_status and product.discount_price
+                    else product.price
+                )
+                line_total = price * quantity
+                models.SaleItem.objects.create(
+                    sale=sale,
+                    product=product,
+                    barcode=product.barcode or '',
+                    name=product.name,
+                    price=price,
+                    count=quantity,
+                    total=line_total,
+                )
+                product.count -= quantity
+                product.save(update_fields=['count'])
+                total += line_total
+
+            sale.total = total
+            sale.save(update_fields=['total'])
+
+        sale = (
+            models.Sale.objects.select_related('seller')
+            .prefetch_related('items')
+            .get(pk=sale.pk)
+        )
+        return Response(
+            serializers.PosSaleSerializer(
+                sale, context={'request': request}
+            ).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class PosSaleDetailView(generics.RetrieveAPIView):
+    """Bitta sotuv cheki (faqat xodimlar)."""
+
+    serializer_class = serializers.PosSaleSerializer
+    permission_classes = [permissions.IsAdminUser]
+    lookup_field = 'code'
+
+    def get_queryset(self):
+        return (
+            models.Sale.objects.select_related('seller')
+            .prefetch_related('items')
+        )

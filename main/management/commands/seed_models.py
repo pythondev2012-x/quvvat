@@ -20,6 +20,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from main import models
+from main.barcode import generate_barcode
 
 
 CATEGORY_TYPES = [
@@ -199,6 +200,7 @@ class Command(BaseCommand):
             products.append(models.Product(
                 category=categories[index % len(categories)],
                 image=images[index % len(images)] if images else '',
+                barcode=generate_barcode(),
                 name=f"{name_uz} {prefix}-{index + 1}",
                 name_ru=f"{name_ru} {prefix}-{index + 1}",
                 name_en=f"{name_en} {prefix}-{index + 1}",

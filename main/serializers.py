@@ -132,9 +132,10 @@ class UserSerializer(serializers.ModelSerializer):
             'phone',
             'address',
             'photo',
+            'is_staff',
             'date_joined',
         ]
-        read_only_fields = ['id', 'date_joined']
+        read_only_fields = ['id', 'is_staff', 'date_joined']
 
     def validate_username(self, value):
         request = self.context.get('request')
@@ -310,3 +311,100 @@ class CheckoutSerializer(serializers.Serializer):
                 "Latitude va longitude birgalikda yuborilishi kerak."
             )
         return attrs
+
+
+class PosProductSerializer(serializers.ModelSerializer):
+    """POS ekranida skanerlangan mahsulot ma'lumoti."""
+
+    image = SafeImageField(read_only=True)
+    category_name = serializers.CharField(
+        source='category.display_name', read_only=True
+    )
+    display_name = serializers.CharField(read_only=True)
+    final_price = serializers.SerializerMethodField()
+
+    class Meta:
+        model = models.Product
+        fields = [
+            'id',
+            'code',
+            'barcode',
+            'display_name',
+            'image',
+            'category_name',
+            'price',
+            'discount_price',
+            'discount_status',
+            'final_price',
+            'count',
+        ]
+
+    def get_final_price(self, obj):
+        if obj.discount_status and obj.discount_price:
+            return obj.discount_price
+        return obj.price
+
+
+class PosSaleItemInputSerializer(serializers.Serializer):
+    barcode = serializers.CharField(max_length=13)
+    count = serializers.IntegerField(min_value=1, max_value=9999)
+
+
+class PosSaleCreateSerializer(serializers.Serializer):
+    payment_type = serializers.ChoiceField(
+        choices=models.PAYMENT_TYPES, default='cash'
+    )
+    note = serializers.CharField(
+        max_length=255, required=False, allow_blank=True, default=''
+    )
+    items = PosSaleItemInputSerializer(many=True)
+
+    def validate_items(self, value):
+        if not value:
+            raise serializers.ValidationError(
+                "Kamida bitta mahsulot qo'shilishi kerak."
+            )
+        merged = {}
+        for item in value:
+            barcode = (item.get('barcode') or '').strip()
+            if not barcode:
+                raise serializers.ValidationError(
+                    "Shtrix-kod bo'sh bo'lmasligi kerak."
+                )
+            merged[barcode] = merged.get(barcode, 0) + item['count']
+        return [
+            {'barcode': barcode, 'count': count}
+            for barcode, count in merged.items()
+        ]
+
+
+class PosSaleItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.SaleItem
+        fields = ['id', 'barcode', 'name', 'price', 'count', 'total']
+
+
+class PosSaleSerializer(serializers.ModelSerializer):
+    items = PosSaleItemSerializer(many=True, read_only=True)
+    seller_name = serializers.CharField(
+        source='seller.username', read_only=True, default=''
+    )
+    payment_label = serializers.CharField(
+        source='get_payment_type_display', read_only=True
+    )
+    items_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = models.Sale
+        fields = [
+            'id',
+            'code',
+            'seller_name',
+            'payment_type',
+            'payment_label',
+            'total',
+            'note',
+            'items_count',
+            'items',
+            'created_at',
+        ]

@@ -76,6 +76,7 @@ class ProductAdmin(ModelAdmin):
     list_filter = ["category", "discount_status", ("created_at", admin.DateFieldListFilter)]
     search_fields = [
         "name",
+        "barcode",
         "name_ru",
         "name_en",
         "description",
@@ -102,6 +103,7 @@ class ProductAdmin(ModelAdmin):
             {
                 "fields": (
                     ("name", "category"),
+                    "barcode",
                     "description",
                 )
             },
@@ -267,6 +269,65 @@ class CartAdmin(ModelAdmin):
     def mark_delivered(self, request, queryset):
         updated = queryset.update(status=4)
         self.message_user(request, f"{updated} ta buyurtma «Yetkazilgan» deb belgilandi.")
+
+
+class SaleItemInline(TabularInline):
+    model = models.SaleItem
+    extra = 0
+    can_delete = False
+    readonly_fields = ["barcode", "name", "price", "count", "total"]
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(models.Sale)
+class SaleAdmin(ModelAdmin):
+    list_display = [
+        "code_short",
+        "seller",
+        "payment_badge",
+        "items_count_display",
+        "total_display",
+        "created_at",
+    ]
+    list_filter = ["payment_type", ("created_at", admin.DateFieldListFilter)]
+    search_fields = ["code", "seller__username", "items__name", "items__barcode"]
+    readonly_fields = [
+        "code",
+        "seller",
+        "payment_type",
+        "total",
+        "note",
+        "created_at",
+    ]
+    date_hierarchy = "created_at"
+    list_select_related = ["seller"]
+    list_per_page = 30
+    inlines = [SaleItemInline]
+
+    def has_add_permission(self, request):
+        # Sotuvlar faqat mobil POS orqali yaratiladi.
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Kod", ordering="code")
+    def code_short(self, obj):
+        return str(obj.code)[:8]
+
+    @admin.display(description="To'lov", ordering="payment_type")
+    def payment_badge(self, obj):
+        return obj.get_payment_type_display()
+
+    @admin.display(description="Mahsulot")
+    def items_count_display(self, obj):
+        return f"{obj.items_count} ta"
+
+    @admin.display(description="Summa", ordering="total")
+    def total_display(self, obj):
+        return format_html("<b>{}</b> <small>so‘m</small>", _money(obj.total))
 
 
 @admin.register(models.Banner)

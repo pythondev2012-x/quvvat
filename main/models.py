@@ -6,6 +6,7 @@ from uuid import uuid4
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth import get_user_model
 
+from .barcode import generate_unique_barcode
 from .translation import localized_field
 
 
@@ -50,6 +51,14 @@ class Category(models.Model):
 class Product(Code):
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     image = models.ImageField(upload_to='products')
+    barcode = models.CharField(
+        max_length=13,
+        unique=True,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name='Shtrix-kod',
+    )
     name = models.CharField(max_length=150)
     name_ru = models.CharField(max_length=150, blank=True, default='')
     name_en = models.CharField(max_length=150, blank=True, default='')
@@ -114,6 +123,15 @@ class Product(Code):
                 self.country,
             )
         )
+
+    def save(self, *args, **kwargs):
+        """Shtrix-kod bo'sh bo'lsa, avtomatik EAN-13 yaratadi."""
+        if not self.barcode:
+            self.barcode = generate_unique_barcode(type(self))
+            update_fields = kwargs.get('update_fields')
+            if update_fields is not None:
+                kwargs['update_fields'] = set(update_fields) | {'barcode'}
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
@@ -252,3 +270,72 @@ def _restore_stock_after_enter_product_delete(sender, instance, **kwargs):
     if product is not None:
         product.count = max(0, product.count - instance.count)
         product.save(update_fields=['count'])
+
+PAYMENT_TYPES = (
+    ('cash', 'Naqd'),
+    ('card', 'Karta'),
+    ('transfer', "O'tkazma"),
+)
+
+
+class Sale(Code):
+    """Mobil ilovadagi POS orqali amalga oshirilgan sotuv."""
+
+    seller = models.ForeignKey(
+        get_user_model(),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='sales',
+        verbose_name='Sotuvchi',
+    )
+    payment_type = models.CharField(
+        max_length=20,
+        choices=PAYMENT_TYPES,
+        default='cash',
+        verbose_name="To'lov turi",
+    )
+    total = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+        verbose_name='Jami summa',
+    )
+    note = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Sotuv'
+        verbose_name_plural = 'Sotuvlar'
+
+    @property
+    def items_count(self):
+        return sum(item.count for item in self.items.all())
+
+    def __str__(self):
+        return f'{self.code} — {self.total}'
+
+
+class SaleItem(models.Model):
+    """Sotuvdagi bitta mahsulot qatori (narx va nom saqlanadi)."""
+
+    sale = models.ForeignKey(
+        Sale, on_delete=models.CASCADE, related_name='items'
+    )
+    product = models.ForeignKey(
+        Product, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    barcode = models.CharField(max_length=13, blank=True, default='')
+    name = models.CharField(max_length=150)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    count = models.PositiveIntegerField(default=1)
+    total = models.DecimalField(max_digits=12, decimal_places=2)
+
+    class Meta:
+        ordering = ['pk']
+        verbose_name = 'Sotuv qatori'
+        verbose_name_plural = 'Sotuv qatorlari'
+
+    def __str__(self):
+        return f'{self.name} × {self.count}'

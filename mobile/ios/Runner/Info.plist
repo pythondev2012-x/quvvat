@@ -41,6 +41,8 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Quvvat buyurtmani yetkazib berish uchun joylashuvingizni biriktirishga ruxsat so‘raydi.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Quvvat sotuv (POS) bo‘limida mahsulot shtrix-kodini skanerlash uchun kameradan foydalanadi.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Quvvat mahalliy tarmoqdagi serverga ulanish uchun ruxsat so‘raydi.</string>
 	<key>UIApplicationSceneManifest</key>
