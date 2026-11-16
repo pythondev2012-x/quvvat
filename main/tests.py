@@ -47,6 +47,34 @@ class ApiSmokeTests(TestCase):
         self.assertEqual(len(section['products']), 1)
         self.assertEqual(section['products'][0]['code'], str(self.product.code))
 
+    def test_product_sections_respects_limits(self):
+        categories = [self.category]
+        for index in range(3):
+            category = Category.objects.create(
+                name=f'Limit kategoriya {index}', is_active=True
+            )
+            Product.objects.create(
+                category=category,
+                name=f'Limit mahsulot {index}',
+                description='Limit testi',
+                price='50000.00',
+                count=5,
+            )
+            categories.append(category)
+
+        response = self.client.get('/api/product-sections/?sections=2&limit=1')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['count'], 2)
+        self.assertEqual(len(response.data['results']), 2)
+        for section in response.data['results']:
+            self.assertLessEqual(len(section['products']), 1)
+
+    def test_product_sections_invalid_params_fall_back(self):
+        response = self.client.get('/api/product-sections/?sections=abc&limit=-5')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(len(response.data['results'][0]['products']), 1)
+
     def test_register_cart_and_checkout(self):
         response = self.client.post(
             '/api/auth/register/',

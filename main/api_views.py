@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import models, serializers
-from .selectors import grouped_products
+from .selectors import DEFAULT_MAX_SECTIONS, grouped_products
 from .serializers import duplicate_username_message
 from .tasks import queue_order_notification
 
@@ -190,8 +190,20 @@ class ProductSectionsView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
+        params = request.query_params
+
+        def _bounded(name, default, maximum):
+            try:
+                value = int(params.get(name, default))
+            except (TypeError, ValueError):
+                return default
+            return max(1, min(value, maximum))
+
+        limit = _bounded('limit', 8, 24)
+        max_sections = _bounded('sections', DEFAULT_MAX_SECTIONS, 50)
+
         results = []
-        for section in grouped_products(limit=8):
+        for section in grouped_products(limit=limit, max_sections=max_sections):
             results.append(
                 {
                     'category': serializers.CategorySerializer(

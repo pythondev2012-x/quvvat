@@ -112,7 +112,11 @@ def all_products(request):
         elif len(found) == 1:
             min_price = found[0]
 
-    products = Product.objects.all().order_by('-created_at')
+    products = (
+        Product.objects.select_related('category')
+        .all()
+        .order_by('-created_at')
+    )
     if q:
         products = products.filter(
             Q(name__icontains=q)
@@ -159,7 +163,11 @@ def all_products(request):
 
 def category_filter(request, category_id):
     category = get_object_or_404(Category, pk=category_id)
-    products = Product.objects.filter(category=category).order_by('-created_at')
+    products = (
+        Product.objects.filter(category=category)
+        .select_related('category')
+        .order_by('-created_at')
+    )
     paginator, products_page = _paginate_products(request, products)
     return render(request, 'front/category_filter.html', {
         'products': products_page,
@@ -290,7 +298,10 @@ def delete_wishlist(request, product_code):
 
 @login_required(login_url='login')
 def wishlist(request):
-    items = WishList.objects.filter(user=request.user).select_related('product')
+    items = (
+        WishList.objects.filter(user=request.user)
+        .select_related('product__category')
+    )
     return render(request, 'front/wishlist.html', {'wishlist_products': items})
 
 
