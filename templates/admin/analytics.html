@@ -1,0 +1,225 @@
+{% extends "admin/base_site.html" %}
+{% load i18n humanize %}
+
+{% block title %}Statistika | Quvvat{% endblock %}
+
+{% block content %}
+{% now "Y" as qv_cur_year %}
+{% now "n" as qv_cur_month %}
+{% now "Y-m-d" as qv_today %}
+<div class="qv-an">
+
+  <section class="qv-hero">
+    <div class="qv-hero__body">
+      <p class="qv-eyebrow">Quvvat / savdo tahlili</p>
+      <h1>Sotuv <em>statistikasi</em></h1>
+      <p class="qv-hero__sub">POS va onlayn savdo, to‘lov turlari va kunlik oqim — bitta ekranda.</p>
+    </div>
+    <div class="qv-hero__side">
+      <span class="qv-an__period">
+        {% if analytics_data.period %}
+          {{ analytics_data.period.start }} — {{ analytics_data.period.end }}
+        {% else %}
+          Ma’lumot kutilmoqda
+        {% endif %}
+      </span>
+      <div class="qv-an__filters">
+        <span class="qv-an__select">
+          <select id="yearSelect" onchange="changePeriod()" aria-label="Yil">
+            <option value="{{ qv_cur_year }}"{% if request.GET.year|default:qv_cur_year == qv_cur_year %} selected{% endif %}>{{ qv_cur_year }}</option>
+            <option value="2024"{% if request.GET.year == "2024" %} selected{% endif %}>2024</option>
+            <option value="2025"{% if request.GET.year == "2025" %} selected{% endif %}>2025</option>
+            {% if qv_cur_year != "2027" %}<option value="2027"{% if request.GET.year == "2027" %} selected{% endif %}>2027</option>{% endif %}
+          </select>
+        </span>
+        <span class="qv-an__select">
+          <select id="monthSelect" onchange="changePeriod()" aria-label="Oy">
+            <option value="1"{% if request.GET.month|default:qv_cur_month == "1" %} selected{% endif %}>Yanvar</option>
+            <option value="2"{% if request.GET.month|default:qv_cur_month == "2" %} selected{% endif %}>Fevral</option>
+            <option value="3"{% if request.GET.month|default:qv_cur_month == "3" %} selected{% endif %}>Mart</option>
+            <option value="4"{% if request.GET.month|default:qv_cur_month == "4" %} selected{% endif %}>Aprel</option>
+            <option value="5"{% if request.GET.month|default:qv_cur_month == "5" %} selected{% endif %}>May</option>
+            <option value="6"{% if request.GET.month|default:qv_cur_month == "6" %} selected{% endif %}>Iyun</option>
+            <option value="7"{% if request.GET.month|default:qv_cur_month == "7" %} selected{% endif %}>Iyul</option>
+            <option value="8"{% if request.GET.month|default:qv_cur_month == "8" %} selected{% endif %}>Avgust</option>
+            <option value="9"{% if request.GET.month|default:qv_cur_month == "9" %} selected{% endif %}>Sentabr</option>
+            <option value="10"{% if request.GET.month|default:qv_cur_month == "10" %} selected{% endif %}>Oktabr</option>
+            <option value="11"{% if request.GET.month|default:qv_cur_month == "11" %} selected{% endif %}>Noyabr</option>
+            <option value="12"{% if request.GET.month|default:qv_cur_month == "12" %} selected{% endif %}>Dekabr</option>
+          </select>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="qv-an__stats" aria-label="Asosiy ko‘rsatkichlar">
+    <div class="qv-an__stat qv-an__stat--dark">
+      <div class="qv-an__stat-top">
+        <span class="qv-an__stat-label">Jami daromad</span>
+        <span class="qv-an__stat-icon material-symbols-outlined">payments</span>
+      </div>
+      <div class="qv-an__stat-value">
+        {{ analytics_data.revenue.total|default:0|floatformat:0|intcomma:False }}<small>so‘m</small>
+      </div>
+      <div class="qv-an__stat-sub">POS + onlayn savdo</div>
+    </div>
+
+    <div class="qv-an__stat">
+      <div class="qv-an__stat-top">
+        <span class="qv-an__stat-label">POS daromad</span>
+        <span class="qv-an__stat-icon material-symbols-outlined">point_of_sale</span>
+      </div>
+      <div class="qv-an__stat-value">
+        {{ analytics_data.revenue.pos|default:0|floatformat:0|intcomma:False }}<small>so‘m</small>
+      </div>
+      <div class="qv-an__stat-sub">{{ analytics_data.sales_count.pos|default:0 }} ta sotuv</div>
+    </div>
+
+    <div class="qv-an__stat">
+      <div class="qv-an__stat-top">
+        <span class="qv-an__stat-label">Onlayn daromad</span>
+        <span class="qv-an__stat-icon material-symbols-outlined">shopping_bag</span>
+      </div>
+      <div class="qv-an__stat-value">
+        {{ analytics_data.revenue.online|default:0|floatformat:0|intcomma:False }}<small>so‘m</small>
+      </div>
+      <div class="qv-an__stat-sub">{{ analytics_data.sales_count.online|default:0 }} ta buyurtma</div>
+    </div>
+
+    <div class="qv-an__stat">
+      <div class="qv-an__stat-top">
+        <span class="qv-an__stat-label">Jami savdo</span>
+        <span class="qv-an__stat-icon material-symbols-outlined">receipt_long</span>
+      </div>
+      <div class="qv-an__stat-value">
+        {{ analytics_data.sales_count.total|default:0 }}<small>ta</small>
+      </div>
+      <div class="qv-an__stat-sub">POS + onlayn buyurtmalar</div>
+    </div>
+  </section>
+
+  <div class="qv-an__panels">
+    <section class="qv-panel">
+      <header class="qv-panel__head">
+        <div>
+          <p class="qv-eyebrow">POS kassasi</p>
+          <h2 class="qv-panel__title">To‘lov turi bo‘yicha</h2>
+        </div>
+        <a class="qv-panel__link" href="{% url 'admin:main_sale_changelist' %}">Sotuvlar</a>
+      </header>
+      <div class="qv-panel__body">
+        {% for item in analytics_data.payment_breakdown %}
+          <div class="qv-pay qv-pay--{{ item.type }}">
+            <div class="qv-pay__row">
+              <span class="qv-pay__label">
+                <span class="qv-pay__dot"></span>{{ item.label }}
+              </span>
+              <span class="qv-pay__amount"><b>{{ item.total|floatformat:0|intcomma:False }}</b> so‘m · {{ item.count }} ta</span>
+            </div>
+            <div class="qv-pay__track">
+              <div class="qv-pay__fill" style="width: {% widthratio item.total analytics_data.revenue.pos 100 %}%"></div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="qv-an__empty">
+            <span class="material-symbols-outlined">bar_chart</span>
+            Bu davr uchun to‘lov ma’lumoti yo‘q.
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="qv-panel qv-panel--ink">
+      <header class="qv-panel__head">
+        <div>
+          <p class="qv-eyebrow">Talab</p>
+          <h2 class="qv-panel__title">Eng ko‘p sotilgan</h2>
+        </div>
+        <a class="qv-panel__link" href="{% url 'admin:main_product_changelist' %}">Katalog</a>
+      </header>
+      <div class="qv-panel__body">
+        {% if analytics_data.top_products %}
+          <div class="qv-an__top">
+            {% for product in analytics_data.top_products %}
+              <div class="qv-an__top-item">
+                <span class="qv-an__top-no">{{ forloop.counter|stringformat:"02d" }}</span>
+                <span class="qv-an__top-copy">
+                  <span class="qv-an__top-name">{{ product.name }}</span>
+                  <span class="qv-an__top-meta">{{ product.barcode }} · {{ product.sold }} ta</span>
+                </span>
+                <span class="qv-an__top-rev">{{ product.revenue|floatformat:0|intcomma:False }}<small>so‘m</small></span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="qv-an__empty">
+            <span class="material-symbols-outlined">emoji_events</span>
+            Sotuv statistikasi hali shakllanmagan.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <section class="qv-panel">
+    <header class="qv-panel__head">
+      <div>
+        <p class="qv-eyebrow">Kunlik oqim</p>
+        <h2 class="qv-panel__title">Kunlik statistika</h2>
+      </div>
+      <span class="qv-an__period">
+        {% if analytics_data.period %}{{ analytics_data.period.start }} — {{ analytics_data.period.end }}{% endif %}
+      </span>
+    </header>
+    <div class="qv-panel__body">
+      <div class="qv-an__table-wrap">
+        <table class="qv-an__table">
+          <thead>
+            <tr>
+              <th>Sana</th>
+              <th class="qv-an__num">POS daromad</th>
+              <th class="qv-an__num">Onlayn daromad</th>
+              <th class="qv-an__num">Jami</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for day in analytics_data.daily_stats %}
+              <tr{% if day.date == qv_today %} class="is-today"{% endif %}>
+                <td>
+                  <span class="qv-an__date">{{ day.date|slice:"8:10" }}.{{ day.date|slice:"5:7" }}.{{ day.date|slice:"0:4" }}</span>
+                </td>
+                <td class="qv-an__num">{{ day.pos_revenue|floatformat:0|intcomma:False }}</td>
+                <td class="qv-an__num">{{ day.online_revenue|floatformat:0|intcomma:False }}</td>
+                <td class="qv-an__num qv-an__total">{{ day.total_revenue|floatformat:0|intcomma:False }} so‘m</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4">
+                  <div class="qv-an__empty">
+                    <span class="material-symbols-outlined">event_busy</span>
+                    Bu davr uchun kunlik ma’lumot yo‘q.
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+function changePeriod() {
+    const year = document.getElementById('yearSelect').value || '{{ qv_cur_year }}';
+    const month = document.getElementById('monthSelect').value || '{{ qv_cur_month }}';
+    const url = new URL(window.location.href);
+
+    url.searchParams.set('year', year);
+    url.searchParams.set('month', month);
+
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

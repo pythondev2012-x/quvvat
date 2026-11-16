@@ -1,0 +1,74 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{{ title|default:"Ilova" }} | Quvvat{% endblock %}
+
+{% block content %}
+<div class="qv-ai">
+
+  <section class="qv-hero">
+    <div class="qv-hero__body">
+      <p class="qv-eyebrow">Quvvat / ilova bo‘limlari</p>
+      <h1>Bo‘limlar <em>markazi</em></h1>
+      <p class="qv-hero__sub">Kerakli modelni tanlang — ko‘rish, tahrirlash yoki yangi yozuv qo‘shish bir joyda.</p>
+    </div>
+    <div class="qv-hero__side">
+      <span class="qv-hero__date">{{ app_list|length }} ta ilova</span>
+      <a class="qv-hero__link" href="{% url 'admin:index' %}">
+        Dashboard
+        <span class="material-symbols-outlined">space_dashboard</span>
+      </a>
+    </div>
+  </section>
+
+  {% if app_list %}
+    {% for app in app_list %}
+      <section class="qv-ai__app module app-{{ app.app_label }}">
+        <header class="qv-ai__head">
+          <div>
+            <p class="qv-eyebrow">Ilova</p>
+            <h2>
+              <a href="{{ app.app_url }}">{{ app.name }}</a>
+            </h2>
+          </div>
+          <span class="qv-ai__meta">{{ app.models|length }} ta bo‘lim</span>
+        </header>
+
+        <div class="qv-ai__grid">
+          {% for model in app.models %}
+            <article class="qv-ai__model model-{{ model.object_name|lower }}">
+              <a class="qv-ai__model-main" href="{{ model.admin_url|default:app.app_url }}">
+                <span class="qv-ai__icon"><span class="material-symbols-outlined">{% if model.object_name == "Product" %}inventory_2{% elif model.object_name == "Category" %}category{% elif model.object_name == "Banner" %}view_carousel{% elif model.object_name == "Cart" %}receipt_long{% elif model.object_name == "Sale" %}point_of_sale{% elif model.object_name == "EnterProduct" %}local_shipping{% elif model.object_name == "User" %}group{% else %}folder{% endif %}</span></span>
+                <span class="qv-ai__copy">
+                  <span class="qv-ai__name">{% if model.object_name == "Product" %}Mahsulotlar{% elif model.object_name == "Category" %}Kategoriyalar{% elif model.object_name == "Banner" %}Bannerlar{% elif model.object_name == "Cart" %}Buyurtmalar{% elif model.object_name == "Sale" %}Sotuvlar (POS){% elif model.object_name == "EnterProduct" %}Kirimlar{% elif model.object_name == "User" %}Mijozlar{% else %}{{ model.name }}{% endif %}</span>
+                  <span class="qv-ai__hint">Ochish</span>
+                </span>
+              </a>
+              <span class="qv-ai__actions">
+                {% if model.admin_url %}
+                  <a href="{{ model.admin_url }}" title="{% if model.view_only %}{% translate 'View' %}{% else %}{% translate 'Change' %}{% endif %}">
+                    <span class="material-symbols-outlined">{% if model.view_only %}visibility{% else %}edit{% endif %}</span>
+                  </a>
+                {% endif %}
+                {% if model.add_url %}
+                  <a href="{{ model.add_url }}" title="{% translate 'Add' %}">
+                    <span class="material-symbols-outlined">add</span>
+                  </a>
+                {% endif %}
+              </span>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  {% else %}
+    <section class="qv-ai__app">
+      <div class="qv-ai__empty">
+        <span class="material-symbols-outlined">lock</span>
+        {% translate "You don’t have permission to view or edit anything." %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}
