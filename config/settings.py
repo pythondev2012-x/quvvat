@@ -35,6 +35,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
+# Render/Go gateway TLS'ni tugatadi va `X-Forwarded-Proto: https` yuboradi.
+# Django shu sarlavha orqali to'g'ri `https://` havolalar yasaydi.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 
 # Application definition
 
@@ -343,13 +347,13 @@ AUTO_TRANSLATE = os.getenv('AUTO_TRANSLATE', '1') == '1'
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = Path(os.getenv('STATIC_ROOT', BASE_DIR / 'staticfiles'))
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
 MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', BASE_DIR / 'media'))
 
 
 

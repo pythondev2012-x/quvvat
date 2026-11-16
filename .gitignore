@@ -25,3 +25,7 @@ backups/
 .DS_Store
 Thumbs.db
 *.log
+
+# Go servis (build natijalari)
+go-service/*.exe
+go-service/quvvat-gateway

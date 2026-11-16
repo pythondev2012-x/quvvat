@@ -86,8 +86,9 @@ Asosiy manzil: `/api/`
 | GET | `/api/` | API haqida ma’lumot |
 | GET | `/api/categories/` | Kategoriyalar |
 | GET | `/api/categories/<id>/` | Kategoriya tafsiloti |
-| GET | `/api/products/` | Mahsulotlar (`?q=`, `?category=`) |
+| GET | `/api/products/` | Mahsulotlar (`?q=`, `?category=`, `?ordering=`, `?page=`, `?page_size=`) |
 | GET | `/api/products/<code>/` | Mahsulot tafsiloti |
+| GET | `/api/product-sections/` | Kategoriya bo‘yicha bo‘limlar (`?sections=`, `?limit=`) |
 | GET | `/api/banners/` | Bannerlar |
 | POST | `/api/auth/register/` | Ro‘yxatdan o‘tish |
 | POST | `/api/auth/login/` | Token olish |
@@ -104,6 +105,81 @@ Hujjatlar:
 
 - Swagger: <http://127.0.0.1:8000/swagger/>
 - ReDoc: <http://127.0.0.1:8000/redoc/>
+
+## Go katalog gateway
+
+`go-service/` — tez o‘qiladigan katalog API uchun Go servis. U bitta
+konteynerda Django bilan birga ishlaydi:
+
+- `/api/products/` va `/api/product-sections/` — Go o‘zi PostgreSQL’dan o‘qiydi;
+- `/healthz` — sog‘liq tekshiruvi;
+- `/static/` va `/media/` — fayllarni to‘g‘ridan-to‘g‘ri beradi;
+- qolgan barcha so‘rovlar (auth, savat, buyurtma, POS, analytics, admin,
+  storefront) — Django’ga proksi qilinadi.
+
+Shu sababli domen, mobil ilova API manzili va autentifikatsiya o‘zgarmaydi.
+Go javoblari DRF bilan bir xil JSON shaklini qaytaradi (`uz`/`ru`/`en`
+`Accept-Language` bo‘yicha). Natijalar 30 soniyalik in-memory keshda turadi.
+
+### Lokal ishga tushirish
+
+Django’ni 8001-portda, gateway’ni 8080-portda ishga tushiring:
+
+```powershell
+# 1-terminal
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001
+
+# 2-terminal
+cd go-service
+$env:DJANGO_UPSTREAM = "http://127.0.0.1:8001"
+$env:DB_HOST = "127.0.0.1"
+$env:DB_NAME = "quvvat"
+$env:DB_USER = "quvvat"
+$env:DB_PASSWORD = "<parol>"
+$env:DB_PORT = "5432"
+go run .
+```
+
+Yoki butun konteynerni yig‘ish:
+
+```powershell
+docker build -t quvvat .
+docker run --rm -p 8080:8080 --env-file .env quvvat
+```
+
+Konteyner ichida `start.sh` migratsiyalarni bajaradi, statik fayllarni
+yig‘adi, gunicorn’ni 8001-portda ko‘taradi va gateway’ni `$PORT` da ishga
+tushiradi.
+
+### Muhit o‘zgaruvchilari
+
+| O‘zgaruvchi | Default | Vazifasi |
+| --- | --- | --- |
+| `PORT` | `8080` | Tashqi port (Render beradi) |
+| `DJANGO_UPSTREAM` | `http://127.0.0.1:8001` | Django manzili |
+| `DATABASE_URL` | — | Postgres DSN; bo‘lmasa `DB_*` ishlatiladi |
+| `DB_SSLMODE` | pgx default | Masofaviy bazada `require` bo‘lishi mumkin |
+| `CATALOG_CACHE_TTL` | `30` | Kesh TTL, soniya (`0` — o‘chirilgan) |
+| `STATIC_ROOT` | `staticfiles` | `collectstatic` natijasi |
+| `MEDIA_ROOT` | `media` | Yuklangan fayllar |
+
+### Render
+
+Render’da servis turini **Docker** ga o‘zgartiring, health check yo‘lini
+`/healthz` qiling. `media/` fayllari saqlanib qolishi uchun persistent disk
+ulang va `MEDIA_ROOT` ni shu diskka yo‘naltiring (masalan `/var/data/media`).
+Telegram uchun `TELEGRAM_BOT_TOKEN` va `TELEGRAM_CHAT_ID` muhit
+o‘zgaruvchilarini kiriting.
+
+### O‘lchov (lokal PostgreSQL, 257 mahsulot)
+
+| Endpoint | Django | Go (kesh) | Tezlik |
+| --- | ---: | ---: | ---: |
+| `/api/product-sections/` | ~188 ms | ~2.5 ms | ~75x |
+| `/api/products/` | ~132 ms | ~2.1 ms | ~60x |
+| `/api/products/?page_size=100` | ~128 ms | ~2.4 ms | ~50x |
+
+Keshsiz (har safar bazadan) Go javobi ham ~5–7 ms.
 
 ## Tillar va tarjima
 
@@ -126,11 +202,14 @@ Telegram xatosi buyurtmani buzmaydi.
 ```text
 config/        Django sozlamalari va URL'lar
 main/          modellar, view'lar, API, admin, tarjima, signallar
+go-service/    Go katalog gateway (products, product-sections)
 templates/     HTML shablonlar
 static/        CSS, JS, rasmlar
 locale/        uz/ru/en tarjimalari
 media/         yuklangan rasmlar (media/users/ git'ga kirmaydi)
 scripts/       ishga tushirish va PostgreSQL skriptlari
+Dockerfile     Django + Go gateway uchun bitta konteyner
+start.sh       konteyner ishga tushirish skripti
 ```
 
 ## Mobil ilova
