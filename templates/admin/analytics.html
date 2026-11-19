@@ -1,13 +1,27 @@
-{% extends "admin/base_site.html" %}
-{% load i18n humanize %}
-
-{% block title %}Statistika | Quvvat{% endblock %}
-
-{% block content %}
-{% now "Y" as qv_cur_year %}
-{% now "n" as qv_cur_month %}
-{% now "Y-m-d" as qv_today %}
+{% load i18n humanize static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistika | Quvvat</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=5">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+</head>
+<body>
 <div class="qv-an">
+
+  <div class="qv-an__brand" style="display: flex; align-items: center; gap: 0.7rem; padding: 0.8rem 1.1rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 6px; box-shadow: 4px 4px 0 #0b0b0c;">
+    <span class="qv-an__brand-mark" style="display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: #d71920; border-radius: 4px; flex: none; color: #ffffff;">
+      <span class="material-symbols-outlined" style="font-size: 22px; color: #ffffff;">analytics</span>
+    </span>
+    <div class="qv-an__brand-copy" style="display: flex; flex-direction: column; line-height: 1.1;">
+      <strong style="font-family: 'Unbounded', sans-serif; font-size: 21px; font-weight: 600; letter-spacing: -0.03em; color: #0b0b0c;">Quvvat</strong>
+      <small style="font-family: 'Space Mono', monospace; font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: #5d5d5a; margin-top: 0.25rem;">Statistika</small>
+    </div>
+  </div>
 
   <section class="qv-hero">
     <div class="qv-hero__body">
@@ -51,6 +65,37 @@
       </div>
     </div>
   </section>
+
+  <nav class="qv-an__menu" aria-label="Sahifa menyusi" style="display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: -0.2rem;">
+    <a href="{% url 'admin:index' %}" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 4px; color: #0b0b0c; font-size: 12px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 2px 2px 0 rgba(11, 11, 12, 0.12);">
+      <span class="material-symbols-outlined" style="font-size: 17px; color: #d71920;">space_dashboard</span>
+      Dashboard
+    </a>
+    <a href="{% url 'analytics_dashboard' %}" class="is-active" aria-current="page" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; background: #0b0b0c; border: 1.5px solid #0b0b0c; border-radius: 4px; color: #ffffff !important; font-size: 12px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 4px 4px 0 #d71920;">
+      <span class="material-symbols-outlined" style="font-size: 17px; color: #ff2f3b;">analytics</span>
+      Statistika
+    </a>
+    <a href="{% url 'admin:main_sale_changelist' %}" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 4px; color: #0b0b0c; font-size: 12px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 2px 2px 0 rgba(11, 11, 12, 0.12);">
+      <span class="material-symbols-outlined" style="font-size: 17px; color: #d71920;">point_of_sale</span>
+      Sotuvlar (POS)
+    </a>
+    <a href="{% url 'admin:main_cart_changelist' %}" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 4px; color: #0b0b0c; font-size: 12px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 2px 2px 0 rgba(11, 11, 12, 0.12);">
+      <span class="material-symbols-outlined" style="font-size: 17px; color: #d71920;">receipt_long</span>
+      Buyurtmalar
+    </a>
+    <a href="{% url 'admin:main_product_changelist' %}" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 4px; color: #0b0b0c; font-size: 12px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 2px 2px 0 rgba(11, 11, 12, 0.12);">
+      <span class="material-symbols-outlined" style="font-size: 17px; color: #d71920;">inventory_2</span>
+      Mahsulotlar
+    </a>
+    <a href="{% url 'admin:main_enterproduct_changelist' %}" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 4px; color: #0b0b0c; font-size: 12px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 2px 2px 0 rgba(11, 11, 12, 0.12);">
+      <span class="material-symbols-outlined" style="font-size: 17px; color: #d71920;">local_shipping</span>
+      Kirimlar
+    </a>
+    <a href="{% url 'download_android' %}" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.85rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 4px; color: #0b0b0c; font-size: 12px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 2px 2px 0 rgba(11, 11, 12, 0.12);">
+      <span class="material-symbols-outlined" style="font-size: 17px; color: #d71920;">smartphone</span>
+      Ilova (APK)
+    </a>
+  </nav>
 
   <section class="qv-an__stats" aria-label="Asosiy ko‘rsatkichlar">
     <div class="qv-an__stat qv-an__stat--dark">
@@ -222,4 +267,5 @@ function changePeriod() {
     window.location.href = url.toString();
 }
 </script>
-{% endblock %}
+</body>
+</html>
