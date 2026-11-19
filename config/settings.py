@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from django.templatetags.static import static
 from django.urls import reverse_lazy
@@ -31,7 +32,8 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-me-in-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Production'da DEBUG=0 bering; standart qiymat lokal ish uchun 1.
+DEBUG = os.getenv('DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = ["*"]
 
@@ -254,17 +256,48 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
+def _database_config():
+    """Baza sozlamasi: avval DATABASE_URL (Render), bo'lmasa DB_* lar.
+
+    Render Postgres `DATABASE_URL` beradi, lokal ishda esa `.env` dagi
+    DB_* o'zgaruvchilari ishlatiladi. Ikkalasi ham qo'llab-quvvatlanadi.
+    """
+    config = {
         'ENGINE': 'django.db.backends.postgresql',
+        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
+        'CONN_HEALTH_CHECKS': True,
+    }
+
+    database_url = os.getenv('DATABASE_URL', '').strip()
+    if database_url:
+        parsed = urlsplit(database_url)
+        config.update({
+            'NAME': unquote(parsed.path.lstrip('/')),
+            'USER': unquote(parsed.username or ''),
+            'PASSWORD': unquote(parsed.password or ''),
+            'HOST': parsed.hostname or '',
+            'PORT': str(parsed.port or ''),
+        })
+        options = dict(parse_qsl(parsed.query))
+        if options:
+            config['OPTIONS'] = options
+        return config
+
+    config.update({
         'NAME': os.getenv('DB_NAME', 'quvvat'),
         'USER': os.getenv('DB_USER', 'quvvat'),
         'PASSWORD': os.getenv('DB_PASSWORD', ''),
         'HOST': os.getenv('DB_HOST', '127.0.0.1'),
         'PORT': os.getenv('DB_PORT', '5432'),
-        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
-        'CONN_HEALTH_CHECKS': True,
-    }
+    })
+    sslmode = os.getenv('DB_SSLMODE', '').strip()
+    if sslmode:
+        config['OPTIONS'] = {'sslmode': sslmode}
+    return config
+
+
+DATABASES = {
+    'default': _database_config(),
 }
 
 

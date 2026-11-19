@@ -157,8 +157,9 @@ tushiradi.
 | --- | --- | --- |
 | `PORT` | `8080` | Tashqi port (Render beradi) |
 | `DJANGO_UPSTREAM` | `http://127.0.0.1:8001` | Django manzili |
-| `DATABASE_URL` | — | Postgres DSN; bo‘lmasa `DB_*` ishlatiladi |
-| `DB_SSLMODE` | pgx default | Masofaviy bazada `require` bo‘lishi mumkin |
+| `DEBUG` | `1` | Production’da `0` qiling (xato tafsilotlari yopiladi) |
+| `DATABASE_URL` | — | Postgres DSN (Render beradi); bo‘lmasa `DB_*` ishlatiladi — Django ham, gateway ham o‘qiydi |
+| `DB_SSLMODE` | pgx default | `DB_*` bilan ishlaganda TLS rejimi (`require`) |
 | `CATALOG_CACHE_TTL` | `30` | Kesh TTL, soniya (`0` — o‘chirilgan) |
 | `STATIC_ROOT` | `staticfiles` | `collectstatic` natijasi |
 | `MEDIA_ROOT` | `media` | Yuklangan fayllar |
