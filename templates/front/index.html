@@ -154,15 +154,17 @@
       <a class="link" href="{% url 'all_products' %}">{% trans "Barcha mahsulotlar" %} <span aria-hidden="true">→</span></a>
     </div>
 
-    <div class="product-grid product-grid--4" id="products">
-      {% for product in products %}
-        {% include "front/_card.html" %}
-      {% empty %}
-        <p class="empty">{% trans "Mahsulotlar tez orada qo'shiladi." %}</p>
-      {% endfor %}
-    </div>
+    <div id="catalog-pane">
+      <div class="product-grid product-grid--4" id="products">
+        {% for product in products %}
+          {% include "front/_card.html" %}
+        {% empty %}
+          <p class="empty">{% trans "Mahsulotlar tez orada qo'shiladi." %}</p>
+        {% endfor %}
+      </div>
 
-    {% include "front/_pagination.html" %}
+      {% include "front/_pagination.html" %}
+    </div>
   </div>
 </section>
 
@@ -306,6 +308,70 @@
       }, { passive: true });
 
       start();
+    });
+  })();
+
+  // Bosh sahifadagi sahifalash: katalog sahifasiga o'tmasdan,
+  // faqat mahsulotlar blokini yangilaymiz.
+  (function () {
+    var pane = document.getElementById('catalog-pane');
+    if (!pane || typeof fetch !== 'function') { return; }
+
+    var loading = false;
+
+    function samePage(url) {
+      return url.pathname === window.location.pathname;
+    }
+
+    function focusProducts() {
+      var grid = document.getElementById('products');
+      if (grid) { grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+
+    function load(url, push) {
+      if (loading || !samePage(url)) { return; }
+      loading = true;
+
+      fetch(url.pathname + url.search, {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      }).then(function (response) {
+        if (!response.ok) { throw new Error('HTTP ' + response.status); }
+        return response.text();
+      }).then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var next = doc.getElementById('catalog-pane');
+        if (!next) { throw new Error('Catalog pane not found'); }
+
+        pane.innerHTML = next.innerHTML;
+        if (push) {
+          history.pushState({ catalogPage: url.search }, '', url.pathname + url.search + '#products');
+        }
+        focusProducts();
+      }).catch(function () {
+        // Tarmoq xatosida odatiy o'tish ishlaydi — baribir bosh sahifada qolamiz.
+        window.location.assign(url.pathname + url.search + '#products');
+      }).then(function () {
+        loading = false;
+      });
+    }
+
+    pane.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { return; }
+
+      var link = event.target.closest('nav.pagination a');
+      if (!link || !pane.contains(link)) { return; }
+
+      var url = new URL(link.getAttribute('href'), window.location.href);
+      if (!samePage(url)) { return; }
+
+      event.preventDefault();
+      load(url, true);
+    });
+
+    window.addEventListener('popstate', function () {
+      load(new URL(window.location.href), false);
     });
   })();
 </script>
