@@ -10,6 +10,16 @@ urlpatterns = [
         views.download_android,
         name='download_android',
     ),
+    path(
+        'download/ios/',
+        views.download_ios,
+        name='download_ios',
+    ),
+    path(
+        'download/macos/',
+        views.download_macos,
+        name='download_macos',
+    ),
     path('all-products/', views.all_products, name='all_products'),
     path(
         'product-detail/<str:code>/',

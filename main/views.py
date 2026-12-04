@@ -93,6 +93,32 @@ def download_android(request):
     )
 
 
+def download_ios(request):
+    """iOS IPA faylini yuklab beradi (imzosiz, Sideloadly/AltStore uchun)."""
+    ipa_path = Path(settings.BASE_DIR) / 'downloads' / 'quvvat-ios.ipa'
+    if not ipa_path.exists():
+        raise Http404(_("Ilova fayli hali yuklanmagan."))
+    return FileResponse(
+        open(ipa_path, 'rb'),
+        content_type='application/octet-stream',
+        as_attachment=True,
+        filename='quvvat-ios-unsigned.ipa',
+    )
+
+
+def download_macos(request):
+    """macOS ilovasini (zip) yuklab beradi."""
+    mac_path = Path(settings.BASE_DIR) / 'downloads' / 'quvvat-macos.zip'
+    if not mac_path.exists():
+        raise Http404(_("Ilova fayli hali yuklanmagan."))
+    return FileResponse(
+        open(mac_path, 'rb'),
+        content_type='application/zip',
+        as_attachment=True,
+        filename='quvvat-macos.zip',
+    )
+
+
 def product_detail(request, code):
     product = get_object_or_404(Product, code=code)
     return render(request, 'front/detail.html', {'product': product, 'wishlist_ids': _wishlist_ids_for_user(request.user)})
