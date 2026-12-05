@@ -7,7 +7,7 @@ import 'providers/cart_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/shell_controller.dart';
 import 'providers/wishlist_provider.dart';
-import 'screens/main_shell.dart';
+import 'screens/auth_gate.dart';
 import 'services/api_client.dart';
 import 'theme/app_theme.dart';
 
@@ -74,7 +74,7 @@ class QuvvatApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const MainShell(),
+      home: const RootGate(),
     );
   }
 }

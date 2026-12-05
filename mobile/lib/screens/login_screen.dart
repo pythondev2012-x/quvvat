@@ -10,7 +10,9 @@ import '../widgets/app_logo.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.mandatory = false});
+
+  final bool mandatory;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -64,10 +66,12 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close_rounded),
-        ),
+        leading: widget.mandatory
+            ? null
+            : IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
       ),
       body: SafeArea(
         top: false,
@@ -148,7 +152,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          builder: (_) => const RegisterScreen(),
+                          builder: (_) => RegisterScreen(
+                            mandatory: widget.mandatory,
+                          ),
                         ),
                       );
                     },

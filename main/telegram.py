@@ -144,6 +144,58 @@ def format_order_message(cart, cart_products, latitude=None, longitude=None):
     return "\n".join(lines)
 
 
+def bot_username():
+    """Botning @username i (bo'lmasa bo'sh satr)."""
+    return os.getenv('TELEGRAM_BOT_USERNAME', '').strip().lstrip('@')
+
+
+def send_to_chat(chat_id, text):
+    """Ixtiyoriy chatga oddiy HTML xabar yuboradi."""
+    if not chat_id:
+        return False
+    return _send(
+        "sendMessage",
+        {
+            "chat_id": str(chat_id),
+            "text": text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        },
+    )
+
+
+def send_phone_verification_code(phone, code, token=None):
+    """Tasdiqlash kodini admin chatiga va (iloji bo'lsa) foydalanuvchiga yuboradi.
+
+    Bot hali foydalanuvchi bilan suhbatlashmagan bo'lsa, unga to'g'ridan-to'g'ri
+    yozib bo'lmaydi. Shu sababli kod do'kon admin chatiga ham yuboriladi va
+    foydalanuvchi botga `/start <token>` havolasi orqali kirib kodni oladi.
+    """
+    lines = [
+        "📱 <b>Telefon tasdiqlash</b>",
+        "",
+        f"☎️ <b>Raqam:</b> {escape(str(phone))}",
+        f"🔑 <b>Kod:</b> <code>{escape(str(code))}</code>",
+    ]
+    if token:
+        lines.append(f"🔗 <b>Token:</b> <code>{escape(str(token))}</code>")
+    lines.append("")
+    lines.append("Kod 10 daqiqa amal qiladi.")
+
+    sent = False
+    if is_configured():
+        sent = _send(
+            "sendMessage",
+            {
+                "chat_id": CHAT_ID,
+                "text": "\n".join(lines),
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            },
+        )
+    return sent
+
+
 def send_order_notification(cart, cart_products, latitude=None, longitude=None):
     """Yangi buyurtma haqida Telegramga xabar (va iloji bo'lsa lokatsiya) yuboradi."""
     if not is_configured():

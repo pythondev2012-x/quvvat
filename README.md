@@ -163,6 +163,11 @@ tushiradi.
 | `CATALOG_CACHE_TTL` | `30` | Kesh TTL, soniya (`0` — o‘chirilgan) |
 | `STATIC_ROOT` | `staticfiles` | `collectstatic` natijasi |
 | `MEDIA_ROOT` | `media` | Yuklangan fayllar |
+| `TELEGRAM_BOT_TOKEN` | — | Telegram bot tokeni (buyurtma va telefon tasdiqlash) |
+| `TELEGRAM_CHAT_ID` | — | Buyurtma xabarlari va kod nusxasi yuboriladigan chat |
+| `TELEGRAM_BOT_USERNAME` | — | Deep link uchun bot username (`@` siz) |
+| `PHONE_VERIFICATION_DEBUG` | `DEBUG` bilan bir xil | Telegram sozlanmagan bo‘lsa, kodni API javobida qaytaradi |
+| `PHONE_VERIFICATION_CODE_TTL` | `600` | Tasdiqlash kodining amal qilish muddati, soniya |
 
 ### Render
 
@@ -197,6 +202,42 @@ avtomatik tarjima qilinadi. Tarjima xatosi saqlashni to‘xtatmaydi.
 Buyurtma yaratilganda Telegram’ga xabar yuboriladi. `tokens.py` dagi
 qiymatlar `PASTE_` bilan boshlansa, yuborish o‘tkazib yuboriladi.
 Telegram xatosi buyurtmani buzmaydi.
+
+### Telefon raqamni tasdiqlash
+
+Mobil ilovada ro‘yxatdan o‘tish uchun telefon raqam Telegram orqali
+tasdiqlanadi:
+
+1. Ilova `POST /api/auth/phone/request/` ga raqamni yuboradi va `token`
+   hamda `telegram_url` oladi.
+2. Foydalanuvchi botga `/start <token>` havolasi orqali kiradi.
+3. Bot 6 xonali kodni foydalanuvchiga (va admin chatiga) yuboradi.
+4. Ilova kodni `POST /api/auth/phone/verify/` ga yuboradi va bir martalik
+   `verification_token` oladi.
+5. `POST /api/auth/register/` shu token bilan chaqiriladi.
+
+Kod 10 daqiqa amal qiladi, 5 marta urinishdan keyin bloklanadi va bir marta
+ishlatiladi. Botni alohida jarayon sifatida ishga tushiring (faqat bitta
+nusxa):
+
+```bash
+python manage.py run_telegram_bot
+```
+
+`start.sh` uni `TELEGRAM_BOT_TOKEN` berilganda avtomatik ishga tushiradi.
+Telegram sozlanmagan lokal muhitda `PHONE_VERIFICATION_DEBUG=1` bo‘lsa, kod
+API javobidagi `debug_code` maydonida qaytadi.
+
+## Demo katalog
+
+Demo yozuvlarni tozalab, haqiqiy kategoriya va mahsulotlarni yaratish:
+
+```bash
+python manage.py seed_real_catalog
+```
+
+Buyruq faqat nomida `demo-e58313a2` bo‘lgan yozuvlarni o‘chiradi. Mahsulot
+rasmlari `media/products/` da, manbalar `media/products/CREDITS.md` da.
 
 ## Loyiha tuzilishi
 

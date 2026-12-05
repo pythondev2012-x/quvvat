@@ -37,6 +37,17 @@ DEBUG = os.getenv('DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = ["*"]
 
+# Mobil ro'yxatdan o'tishda telefonni Telegram orqali tasdiqlash.
+# Telegram sozlanmagan bo'lsa, DEBUG rejimida kod API javobida qaytariladi —
+# shu bilan lokal sinovda ro'yxatdan o'tish to'xtab qolmaydi.
+PHONE_VERIFICATION_DEBUG = os.getenv(
+    'PHONE_VERIFICATION_DEBUG', '1' if DEBUG else '0'
+) == '1'
+PHONE_VERIFICATION_CODE_TTL = int(
+    os.getenv('PHONE_VERIFICATION_CODE_TTL', '600')
+)
+TELEGRAM_BOT_USERNAME = os.getenv('TELEGRAM_BOT_USERNAME', '').strip().lstrip('@')
+
 # Render/Go gateway TLS'ni tugatadi va `X-Forwarded-Proto: https` yuboradi.
 # Django shu sarlavha orqali to'g'ri `https://` havolalar yasaydi.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

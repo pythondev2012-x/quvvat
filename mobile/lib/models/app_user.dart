@@ -12,6 +12,7 @@ class AppUser {
     required this.photo,
     required this.dateJoined,
     this.isStaff = false,
+    this.isSuperuser = false,
   });
 
   final int id;
@@ -26,6 +27,12 @@ class AppUser {
 
   /// Xodimlar mobil POS (sotuv) bo'limiga kira oladi.
   final bool isStaff;
+
+  /// Superuser (admin) mobil ilovaning boshqaruv bo'limiga kiradi.
+  final bool isSuperuser;
+
+  /// Admin yoki xodim — boshqaruv ilovasiga yo'naltiriladi.
+  bool get isAdmin => isSuperuser || isStaff;
 
   String get fullName {
     final combined = '$firstName $lastName'.trim();
@@ -51,6 +58,7 @@ class AppUser {
           ? null
           : asString(json['date_joined']),
       isStaff: asBool(json['is_staff']),
+      isSuperuser: asBool(json['is_superuser']),
     );
   }
 
@@ -66,6 +74,7 @@ class AppUser {
       'photo': photo,
       'date_joined': dateJoined,
       'is_staff': isStaff,
+      'is_superuser': isSuperuser,
     };
   }
 }

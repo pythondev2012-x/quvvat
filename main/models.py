@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from .barcode import generate_unique_barcode
 from .translation import localized_field
@@ -315,6 +316,42 @@ class Sale(Code):
 
     def __str__(self):
         return f'{self.code} — {self.total}'
+
+
+class PhoneVerification(models.Model):
+    """Mobil ro'yxatdan o'tishda telefon raqamni Telegram orqali tasdiqlash.
+
+    Kod Telegram bot orqali foydalanuvchiga yuboriladi. Tasdiqlangandan keyin
+    shu yozuvning `token` i ro'yxatdan o'tish so'rovida qayta tekshiriladi va
+    bir marta ishlatiladi.
+    """
+
+    phone = models.CharField(max_length=30, db_index=True)
+    code = models.CharField(max_length=6)
+    token = models.CharField(max_length=64, unique=True, db_index=True)
+    telegram_chat_id = models.CharField(max_length=64, blank=True, default='')
+    is_verified = models.BooleanField(default=False)
+    is_used = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Telefon tasdiqlash'
+        verbose_name_plural = 'Telefon tasdiqlashlar'
+
+    @property
+    def is_expired(self):
+        return timezone.now() >= self.expires_at
+
+    @property
+    def is_active(self):
+        return not self.is_used and not self.is_expired
+
+    def __str__(self):
+        return f'{self.phone} — {"tasdiqlangan" if self.is_verified else "kutilmoqda"}'
 
 
 class SaleItem(models.Model):

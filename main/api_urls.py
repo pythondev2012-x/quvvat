@@ -26,6 +26,21 @@ urlpatterns = [
     path('banners/', api_views.BannerListView.as_view(), name='api-banners'),
 
     # Autentifikatsiya va profil
+    path(
+        'auth/phone/request/',
+        api_views.PhoneRequestView.as_view(),
+        name='api-phone-request',
+    ),
+    path(
+        'auth/phone/verify/',
+        api_views.PhoneVerifyView.as_view(),
+        name='api-phone-verify',
+    ),
+    path(
+        'auth/phone/status/',
+        api_views.PhoneStatusView.as_view(),
+        name='api-phone-status',
+    ),
     path('auth/register/', api_views.RegisterView.as_view(), name='api-register'),
     path('auth/login/', api_views.LoginView.as_view(), name='api-login'),
     path('auth/logout/', api_views.LogoutView.as_view(), name='api-logout'),

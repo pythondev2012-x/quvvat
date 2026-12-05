@@ -78,6 +78,22 @@ class ApiSmokeTests(TestCase):
         self.assertEqual(len(response.data['results'][0]['products']), 1)
 
     def test_register_cart_and_checkout(self):
+        verification = self.client.post(
+            '/api/auth/phone/request/',
+            {'phone': '998901112233'},
+            format='json',
+        )
+        self.assertEqual(verification.status_code, 201)
+        verified = self.client.post(
+            '/api/auth/phone/verify/',
+            {
+                'token': verification.data['token'],
+                'code': verification.data['debug_code'],
+            },
+            format='json',
+        )
+        self.assertEqual(verified.status_code, 200)
+
         response = self.client.post(
             '/api/auth/register/',
             {
@@ -85,6 +101,7 @@ class ApiSmokeTests(TestCase):
                 'password': 'secret123',
                 'confirm_password': 'secret123',
                 'phone': '998901112233',
+                'verification_token': verified.data['verification_token'],
             },
             format='json',
         )
@@ -509,6 +526,39 @@ class ApiSecurityTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertIn('login allaqachon band', str(response.data['username'][0]))
+
+    def test_registration_requires_verified_phone(self):
+        response = self.client.post(
+            '/api/auth/register/',
+            {
+                'username': 'unverified_user',
+                'password': 'secret123',
+                'confirm_password': 'secret123',
+                'phone': '998900000001',
+                'verification_token': 'not-a-real-token',
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('verification_token', response.data)
+        self.assertFalse(User.objects.filter(username='unverified_user').exists())
+
+        requested = self.client.post(
+            '/api/auth/phone/request/',
+            {'phone': '998900000001'},
+            format='json',
+        )
+        self.assertEqual(requested.status_code, 201)
+
+        actual_code = requested.data['debug_code']
+        wrong_code = '000000' if actual_code != '000000' else '111111'
+        wrong = self.client.post(
+            '/api/auth/phone/verify/',
+            {'token': requested.data['token'], 'code': wrong_code},
+            format='json',
+        )
+        self.assertEqual(wrong.status_code, 400)
+        self.assertIn('code', wrong.data)
 
 
 @override_settings(AUTO_TRANSLATE=False)

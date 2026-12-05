@@ -657,6 +657,162 @@ class L10n {
       'ru': 'Продажа завершена, склад обновлён',
       'en': 'Sale completed and stock updated',
     },
+    'welcomeTitle': {
+      'uz': 'Quvvat ilovasiga xush kelibsiz',
+      'ru': 'Добро пожаловать в Quvvat',
+      'en': 'Welcome to Quvvat',
+    },
+    'welcomeText': {
+      'uz':
+          "Buyurtma berish uchun ro'yxatdan o'ting. Telefon raqamingiz Telegram orqali tasdiqlanadi.",
+      'ru':
+          'Зарегистрируйтесь, чтобы оформлять заказы. Номер телефона подтверждается через Telegram.',
+      'en':
+          'Create an account to place orders. Your phone number is verified via Telegram.',
+    },
+    'featureCatalog': {
+      'uz': "Minglab santexnika mahsulotlari",
+      'ru': 'Тысячи товаров для дома',
+      'en': 'Thousands of plumbing products',
+    },
+    'featureDelivery': {
+      'uz': "O'zbekiston bo'ylab tez yetkazish",
+      'ru': 'Быстрая доставка по Узбекистану',
+      'en': 'Fast delivery across Uzbekistan',
+    },
+    'featureWarranty': {
+      'uz': 'Original mahsulot va kafolat',
+      'ru': 'Оригинальные товары с гарантией',
+      'en': 'Original products with warranty',
+    },
+    'mandatoryNote': {
+      'uz': "Ilovadan foydalanish uchun hisob yaratish shart.",
+      'ru': 'Для использования приложения нужен аккаунт.',
+      'en': 'An account is required to use the app.',
+    },
+    'verifyPhone': {
+      'uz': 'Telefonni tasdiqlash',
+      'ru': 'Подтверждение телефона',
+      'en': 'Verify phone',
+    },
+    'verifyPhoneHint': {
+      'uz':
+          "Kod Telegram orqali yuboriladi. Botni ochib kodni oling, so'ng shu yerga kiriting.",
+      'ru':
+          'Код придёт в Telegram. Откройте бота, получите код и введите его здесь.',
+      'en':
+          'The code is sent via Telegram. Open the bot, get the code and enter it here.',
+    },
+    'sendCode': {
+      'uz': 'Kod yuborish',
+      'ru': 'Отправить код',
+      'en': 'Send code',
+    },
+    'sendCodeAgain': {
+      'uz': 'Kodni qayta yuborish',
+      'ru': 'Отправить код ещё раз',
+      'en': 'Send code again',
+    },
+    'codeSent': {
+      'uz': 'Kod yuborildi. Telegramni tekshiring.',
+      'ru': 'Код отправлен. Проверьте Telegram.',
+      'en': 'Code sent. Check Telegram.',
+    },
+    'verificationCode': {
+      'uz': 'Tasdiqlash kodi',
+      'ru': 'Код подтверждения',
+      'en': 'Verification code',
+    },
+    'verifyCode': {
+      'uz': 'Tasdiqlash',
+      'ru': 'Подтвердить',
+      'en': 'Verify',
+    },
+    'phoneVerified': {
+      'uz': 'Telefon raqam tasdiqlandi',
+      'ru': 'Номер телефона подтверждён',
+      'en': 'Phone number verified',
+    },
+    'openTelegram': {
+      'uz': 'Telegramni ochish',
+      'ru': 'Открыть Telegram',
+      'en': 'Open Telegram',
+    },
+    'debugCode': {
+      'uz': 'Sinov kodi',
+      'ru': 'Тестовый код',
+      'en': 'Test code',
+    },
+    'phoneVerifyFirst': {
+      'uz': 'Avval telefon raqamni tasdiqlang',
+      'ru': 'Сначала подтвердите номер телефона',
+      'en': 'Verify your phone number first',
+    },
+    'phoneInvalid': {
+      'uz': "Telefon raqamini to'liq kiriting",
+      'ru': 'Введите номер телефона полностью',
+      'en': 'Enter a complete phone number',
+    },
+    'codeRequired': {
+      'uz': 'Tasdiqlash kodini kiriting',
+      'ru': 'Введите код подтверждения',
+      'en': 'Enter the verification code',
+    },
+    'adminDashboard': {
+      'uz': 'Boshqaruv paneli',
+      'ru': 'Панель управления',
+      'en': 'Admin dashboard',
+    },
+    'adminWelcome': {
+      'uz': 'Xush kelibsiz, admin',
+      'ru': 'Добро пожаловать, администратор',
+      'en': 'Welcome, admin',
+    },
+    'adminDashboardText': {
+      'uz': "Do'kon boshqaruvi, kassa va statistika shu yerda.",
+      'ru': 'Управление магазином, касса и статистика здесь.',
+      'en': 'Store management, POS and analytics in one place.',
+    },
+    'adminQuickActions': {
+      'uz': 'Tezkor bolimlar',
+      'ru': 'Быстрые разделы',
+      'en': 'Quick sections',
+    },
+    'adminPosDesc': {
+      'uz': 'Kassada sotuv qilish va chek chiqarish',
+      'ru': 'Продажи на кассе и чеки',
+      'en': 'Make sales and print receipts',
+    },
+    'adminAnalyticsDesc': {
+      'uz': 'Savdo, tushum va hisobotlar',
+      'ru': 'Продажи, выручка и отчёты',
+      'en': 'Sales, revenue and reports',
+    },
+    'adminOrdersDesc': {
+      'uz': 'Onlayn buyurtmalarni kuzatish',
+      'ru': 'Отслеживание онлайн-заказов',
+      'en': 'Track online orders',
+    },
+    'adminProfileDesc': {
+      'uz': 'Hisob, til va sozlamalar',
+      'ru': 'Аккаунт, язык и настройки',
+      'en': 'Account, language and settings',
+    },
+    'adminBadge': {
+      'uz': 'Administrator',
+      'ru': 'Администратор',
+      'en': 'Administrator',
+    },
+    'adminSection': {
+      'uz': 'Boshqaruv',
+      'ru': 'Управление',
+      'en': 'Admin',
+    },
+    'adminUserBadge': {
+      'uz': 'Foydalanuvchi',
+      'ru': 'Пользователь',
+      'en': 'User',
+    },
   };
 }
 

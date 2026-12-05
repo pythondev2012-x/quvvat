@@ -13,9 +13,10 @@ python manage.py collectstatic --noinput
 
 GATEWAY_PID=""
 GUNICORN_PID=""
+BOT_PID=""
 
 cleanup() {
-    kill "${GATEWAY_PID}" "${GUNICORN_PID}" 2>/dev/null || true
+    kill "${GATEWAY_PID}" "${GUNICORN_PID}" "${BOT_PID}" 2>/dev/null || true
 }
 trap cleanup EXIT TERM INT
 
@@ -30,6 +31,12 @@ GUNICORN_PID=$!
 
 quvvat-gateway &
 GATEWAY_PID=$!
+
+# Telegram bot faqat token berilganda ishga tushadi (telefon tasdiqlash).
+if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then
+    python manage.py run_telegram_bot &
+    BOT_PID=$!
+fi
 
 # Ikkaladan biri to'xtasa, konteyner ham to'xtaydi.
 wait -n "${GUNICORN_PID}" "${GATEWAY_PID}"

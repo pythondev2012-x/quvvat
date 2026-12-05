@@ -1,11 +1,38 @@
+import re
+import secrets
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
+from django.utils import timezone
 from rest_framework import serializers
 
 from . import models
 from . import receipts
 
 User = get_user_model()
+
+
+def normalize_phone(value):
+    """Telefon raqamni yagona ko'rinishga keltiradi: `+998901112233`."""
+    digits = re.sub(r'\D', '', value or '')
+    if len(digits) == 9:
+        digits = '998' + digits
+    if len(digits) < 9 or len(digits) > 15:
+        raise serializers.ValidationError("Telefon raqamini to'g'ri kiriting.")
+    return '+' + digits
+
+
+def validate_email(value):
+    """Email manzilning to'g'riligini tekshiradi."""
+    if not value or not value.strip():
+        return None
+    email = value.strip().lower()
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(email_pattern, email):
+        raise serializers.ValidationError("Email manzilini to'g'ri kiriting.")
+    return email
 
 
 def duplicate_username_message(username):
@@ -134,9 +161,10 @@ class UserSerializer(serializers.ModelSerializer):
             'address',
             'photo',
             'is_staff',
+            'is_superuser',
             'date_joined',
         ]
-        read_only_fields = ['id', 'is_staff', 'date_joined']
+        read_only_fields = ['id', 'is_staff', 'is_superuser', 'date_joined']
 
     def validate_username(self, value):
         request = self.context.get('request')
@@ -149,13 +177,88 @@ class UserSerializer(serializers.ModelSerializer):
         return value
 
 
+class PhoneRequestSerializer(serializers.Serializer):
+    """Telefon raqam uchun Telegram tasdiqlash kodini so'raydi."""
+
+    phone = serializers.CharField(max_length=30)
+
+    def validate_phone(self, value):
+        phone = normalize_phone(value)
+        digits = phone.lstrip('+')
+        if User.objects.filter(phone__endswith=digits[-9:]).exists():
+            raise serializers.ValidationError(
+                "Bu telefon raqami allaqachon ro'yxatdan o'tgan."
+            )
+        return phone
+
+    def create(self, validated_data):
+        phone = validated_data['phone']
+        ttl = getattr(settings, 'PHONE_VERIFICATION_CODE_TTL', 600)
+        models.PhoneVerification.objects.filter(
+            phone=phone, is_used=False
+        ).update(is_used=True)
+        return models.PhoneVerification.objects.create(
+            phone=phone,
+            code=f'{secrets.randbelow(1000000):06d}',
+            token=secrets.token_urlsafe(32),
+            expires_at=timezone.now() + timedelta(seconds=ttl),
+        )
+
+
+class PhoneVerifySerializer(serializers.Serializer):
+    """Telegramdan kelgan 6 xonali kodni tekshiradi."""
+
+    token = serializers.CharField(max_length=64)
+    code = serializers.CharField(max_length=10)
+
+    def validate(self, attrs):
+        try:
+            verification = models.PhoneVerification.objects.get(
+                token=attrs['token'].strip()
+            )
+        except models.PhoneVerification.DoesNotExist:
+            raise serializers.ValidationError(
+                {'token': "Tasdiqlash so'rovi topilmadi."}
+            )
+
+        if verification.is_used:
+            raise serializers.ValidationError(
+                {'token': "Bu kod allaqachon ishlatilgan."}
+            )
+        if verification.is_expired:
+            raise serializers.ValidationError(
+                {'code': "Kod muddati tugagan. Yangi kod so'rang."}
+            )
+        if verification.attempts >= 5:
+            raise serializers.ValidationError(
+                {'code': "Juda ko'p urinish. Yangi kod so'rang."}
+            )
+
+        code = (attrs.get('code') or '').strip()
+        if not secrets.compare_digest(verification.code, code):
+            verification.attempts += 1
+            verification.save(update_fields=['attempts'])
+            raise serializers.ValidationError(
+                {'code': "Tasdiqlash kodi noto'g'ri."}
+            )
+
+        if not verification.is_verified:
+            verification.is_verified = True
+            verification.verified_at = timezone.now()
+            verification.save(update_fields=['is_verified', 'verified_at'])
+
+        attrs['verification'] = verification
+        return attrs
+
+
 class RegisterSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     email = serializers.EmailField(required=False, allow_blank=True)
-    phone = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=30)
     address = serializers.CharField(required=False, allow_blank=True)
     password = serializers.CharField(write_only=True, min_length=6)
     confirm_password = serializers.CharField(write_only=True)
+    verification_token = serializers.CharField(write_only=True)
 
     def validate_username(self, value):
         value = (value or '').strip()
@@ -163,18 +266,68 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError(duplicate_username_message(value))
         return value
 
+    def validate_phone(self, value):
+        phone = normalize_phone(value)
+        digits = phone.lstrip('+')
+        if User.objects.filter(phone__endswith=digits[-9:]).exists():
+            raise serializers.ValidationError(
+                "Bu telefon raqami allaqachon ro'yxatdan o'tgan."
+            )
+        return phone
+
+    def validate_email(self, value):
+        return validate_email(value)
+
     def validate(self, attrs):
         if attrs.get('password') != attrs.get('confirm_password'):
             raise serializers.ValidationError(
                 {'confirm_password': "Parollar bir xil emas."}
             )
+
+        token = (attrs.get('verification_token') or '').strip()
+        verification = models.PhoneVerification.objects.filter(token=token).first()
+        if verification is None:
+            raise serializers.ValidationError(
+                {'verification_token': "Telefon tasdiqlanmagan."}
+            )
+        if verification.is_used or not verification.is_verified:
+            raise serializers.ValidationError(
+                {'verification_token': "Telefon raqam tasdiqlanmagan."}
+            )
+        if verification.is_expired:
+            raise serializers.ValidationError(
+                {'verification_token': "Tasdiqlash muddati tugagan."}
+            )
+        if verification.phone != attrs.get('phone'):
+            raise serializers.ValidationError(
+                {'verification_token': "Tasdiqlangan raqam boshqa raqam."}
+            )
         return attrs
 
     def create(self, validated_data):
+        token = validated_data.pop('verification_token')
         validated_data.pop('confirm_password', None)
         password = validated_data.pop('password')
         try:
-            return User.objects.create_user(password=password, **validated_data)
+            with transaction.atomic():
+                verification = (
+                    models.PhoneVerification.objects.select_for_update()
+                    .filter(token=token)
+                    .first()
+                )
+                if (
+                    verification is None
+                    or verification.is_used
+                    or not verification.is_verified
+                    or verification.is_expired
+                ):
+                    raise serializers.ValidationError(
+                        {'verification_token': "Telefon tasdiqlanmagan."}
+                    )
+                user = User.objects.create_user(password=password, **validated_data)
+                verification.is_used = True
+                verification.save(update_fields=['is_used'])
+                return user
         except IntegrityError:
             # Bir vaqtda yuborilgan ikkinchi so'rov ham 500 bo'lmasligi kerak.
             raise serializers.ValidationError({

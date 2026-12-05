@@ -21,6 +21,7 @@ class AuthProvider extends ChangeNotifier {
   String? get token => _token;
   AppUser? get user => _user;
   bool get isLoggedIn => _token != null && _token!.isNotEmpty;
+  bool get isAdmin => _user?.isAdmin ?? false;
 
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
@@ -45,12 +46,41 @@ class AuthProvider extends ChangeNotifier {
     await _applySession(asMap(data));
   }
 
+  /// Telefon raqamga Telegram tasdiqlash kodini so'raydi.
+  ///
+  /// Qaytaradi: `token`, `telegram_url`, `debug_code` (sinov rejimida).
+  Future<Map<String, dynamic>> requestPhoneCode(String phone) async {
+    final data = await _api.post(
+      '/auth/phone/request/',
+      body: {'phone': phone.trim()},
+    );
+    return asMap(data);
+  }
+
+  /// Telegramdan kelgan kodni tasdiqlaydi va ro'yxatdan o'tish tokenini qaytaradi.
+  Future<String> verifyPhone({
+    required String token,
+    required String code,
+  }) async {
+    final data = await _api.post(
+      '/auth/phone/verify/',
+      body: {'token': token, 'code': code.trim()},
+    );
+    final map = asMap(data);
+    final verificationToken = asString(map['verification_token']);
+    if (verificationToken.isEmpty) {
+      throw ApiException("Server tasdiqlash tokenini qaytarmadi.");
+    }
+    return verificationToken;
+  }
+
   Future<void> register({
     required String username,
     required String password,
     required String confirmPassword,
+    required String phone,
+    required String verificationToken,
     String email = '',
-    String phone = '',
     String address = '',
   }) async {
     final data = await _api.post(
@@ -62,6 +92,7 @@ class AuthProvider extends ChangeNotifier {
         'email': email.trim(),
         'phone': phone.trim(),
         'address': address.trim(),
+        'verification_token': verificationToken,
       },
     );
     await _applySession(asMap(data));

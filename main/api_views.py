@@ -1,6 +1,7 @@
 from decimal import Decimal
 from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Case, Count, DecimalField, F, Q, Sum, When
 from django.db.models.functions import TruncDate
@@ -14,7 +15,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import models, receipts, serializers
+from . import models, receipts, serializers, telegram
 from .selectors import DEFAULT_MAX_SECTIONS, grouped_products
 from .serializers import duplicate_username_message
 from .tasks import queue_order_notification
@@ -252,6 +253,98 @@ class BannerListView(generics.ListAPIView):
     queryset = models.Banner.objects.select_related('product_1__category').order_by(
         'id'
     )
+
+
+class PhoneRequestView(APIView):
+    """Ro'yxatdan o'tish uchun Telegram tasdiqlash kodini yuboradi."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        serializer = serializers.PhoneRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        verification = serializer.save()
+
+        sent = telegram.send_phone_verification_code(
+            verification.phone, verification.code, verification.token
+        )
+        username = telegram.bot_username() or settings.TELEGRAM_BOT_USERNAME
+        telegram_url = ''
+        if username:
+            telegram_url = (
+                f'https://t.me/{username}?start={verification.token}'
+            )
+
+        debug = bool(getattr(settings, 'PHONE_VERIFICATION_DEBUG', False))
+        if not sent and not username and not debug:
+            return Response(
+                {
+                    'detail': (
+                        "Telegram tasdiqlash sozlanmagan. "
+                        "Administrator bilan bog'laning."
+                    )
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        data = {
+            'token': verification.token,
+            'phone': verification.phone,
+            'expires_in': getattr(
+                settings, 'PHONE_VERIFICATION_CODE_TTL', 600
+            ),
+            'sent': sent,
+            'telegram_url': telegram_url,
+        }
+        if debug:
+            # Lokal/sinov rejimida Telegram bo'lmasa ham ro'yxatdan o'tish
+            # ishlashi uchun kod javobda qaytariladi.
+            data['debug_code'] = verification.code
+        return Response(data, status=status.HTTP_201_CREATED)
+
+
+class PhoneVerifyView(APIView):
+    """Telegramdan kelgan kodni tasdiqlaydi."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        serializer = serializers.PhoneVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        verification = serializer.validated_data['verification']
+        return Response(
+            {
+                'verified': True,
+                'verification_token': verification.token,
+                'phone': verification.phone,
+            }
+        )
+
+
+class PhoneStatusView(APIView):
+    """Bot orqali kod yuborilganini mobil ilova kutishi uchun holat."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        token = (request.query_params.get('token') or '').strip()
+        verification = models.PhoneVerification.objects.filter(
+            token=token
+        ).first()
+        if verification is None:
+            return Response(
+                {'detail': "Tasdiqlash so'rovi topilmadi."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(
+            {
+                'token': verification.token,
+                'phone': verification.phone,
+                'verified': verification.is_verified,
+                'telegram_started': bool(verification.telegram_chat_id),
+                'expires_at': verification.expires_at,
+            }
+        )
 
 
 class RegisterView(APIView):
