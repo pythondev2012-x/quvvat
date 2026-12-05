@@ -24,6 +24,18 @@ String formatDate(String? iso) {
   return '${two(dt.day)}.${two(dt.month)}.${dt.year} ${two(dt.hour)}:${two(dt.minute)}';
 }
 
+String formatDateShort(String? iso) {
+  if (iso == null || iso.isEmpty) {
+    return '';
+  }
+  final dt = DateTime.tryParse(iso);
+  if (dt == null) {
+    return '';
+  }
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${two(dt.day)}.${two(dt.month)}';
+}
+
 String shortCode(String? code) {
   if (code == null || code.isEmpty) {
     return '';

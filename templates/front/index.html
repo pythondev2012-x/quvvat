@@ -255,7 +255,7 @@
 
       function start() {
         stop();
-        if (reduced || document.hidden) { return; }
+        if (reduced) { return; }
         timer = setInterval(function () { show(index + 1); }, 5000);
       }
 
@@ -264,7 +264,11 @@
       slider.addEventListener('focusin', stop);
       slider.addEventListener('focusout', start);
       document.addEventListener('visibilitychange', function () {
-        if (document.hidden) { stop(); } else { start(); }
+        if (document.hidden) {
+          stop();
+        } else {
+          setTimeout(start, 100);
+        }
       });
 
       dots.forEach(function (dot) {

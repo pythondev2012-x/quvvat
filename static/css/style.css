@@ -1993,3 +1993,8 @@ h1, h2, h3, p { margin: 0; }
     font-size: .82rem;
   }
 }
+
+
+.cart-counter { display: flex; align-items: center; gap: .3rem; flex: 1; }
+.cart-counter .btn { padding: .68rem .5rem; min-width: 36px; font-size: 1rem; line-height: 1; }
+.cart-counter span { display: flex; align-items: center; justify-content: center; min-width: 28px; font: 700 .8rem var(--font-display); }

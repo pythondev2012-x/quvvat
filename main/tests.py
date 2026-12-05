@@ -1,11 +1,13 @@
+from datetime import datetime
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import override
 from rest_framework.test import APIClient
 
-from .models import Cart, CartProduct, Category, Product, User
+from .models import Cart, CartProduct, Category, Product, Sale, User
 from .translation import translate_product
 
 
@@ -616,3 +618,121 @@ class PosApiTests(TestCase):
         response = self.client.get('/api/auth/me/')
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data['is_staff'])
+
+
+@override_settings(AUTO_TRANSLATE=False)
+class AnalyticsFilterTests(TestCase):
+    def setUp(self):
+        self.now = timezone.make_aware(datetime(2026, 11, 20, 10, 0))
+        self.staff = User.objects.create_user(
+            username='analytics_staff',
+            password='secret123',
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.customer = User.objects.create_user(
+            username='analytics_customer', password='secret123'
+        )
+        self.category = Category.objects.create(name='Analitika kategoriyasi')
+        self.product = Product.objects.create(
+            category=self.category,
+            name='Analitika mahsuloti',
+            description='Filtr testi',
+            price='100000.00',
+            count=50,
+        )
+
+        self._create_sale(2026, 5, 10, '120000.00')
+        self._create_sale(2026, 11, 10, '200000.00')
+        self._create_sale(2025, 5, 10, '70000.00')
+        self._create_cart(2026, 5, 15, count=1)
+        self._create_cart(2026, 11, 15, count=2)
+        self._create_cart(2025, 5, 15, count=1)
+
+        self.api = APIClient()
+        self.api.force_authenticate(user=self.staff)
+
+    def _at(self, year, month, day):
+        return timezone.make_aware(datetime(year, month, day, 12, 0))
+
+    def _create_sale(self, year, month, day, total):
+        sale = Sale.objects.create(
+            seller=self.staff, payment_type='card', total=total
+        )
+        Sale.objects.filter(pk=sale.pk).update(
+            created_at=self._at(year, month, day)
+        )
+
+    def _create_cart(self, year, month, day, count):
+        cart = Cart.objects.create(user=self.customer, status=2)
+        Cart.objects.filter(pk=cart.pk).update(date=self._at(year, month, day))
+        CartProduct.objects.create(cart=cart, product=self.product, count=count)
+
+    def _get_analytics(self, query=''):
+        with patch('main.api_views.timezone.now', return_value=self.now):
+            return self.api.get(f'/api/analytics/{query}')
+
+    def test_empty_year_uses_current_year_for_selected_month(self):
+        response = self._get_analytics('?year=&month=5')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data['period'],
+            {'start': '2026-05-01', 'end': '2026-05-31'},
+        )
+        self.assertEqual(
+            response.data['sales_count'], {'pos': 1, 'online': 1, 'total': 2}
+        )
+        self.assertEqual(
+            response.data['revenue'],
+            {'pos': 120000.0, 'online': 100000.0, 'total': 220000.0},
+        )
+
+    def test_explicit_year_and_month(self):
+        response = self._get_analytics('?year=2025&month=5')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data['period'],
+            {'start': '2025-05-01', 'end': '2025-05-31'},
+        )
+        self.assertEqual(response.data['sales_count']['pos'], 1)
+        self.assertEqual(response.data['revenue']['pos'], 70000.0)
+
+    def test_missing_params_use_current_month(self):
+        response = self._get_analytics()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data['period'],
+            {'start': '2026-11-01', 'end': '2026-11-30'},
+        )
+        self.assertEqual(response.data['revenue']['pos'], 200000.0)
+
+    def test_empty_month_uses_current_month_of_selected_year(self):
+        response = self._get_analytics('?year=2025&month=')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data['period'],
+            {'start': '2025-11-01', 'end': '2025-11-30'},
+        )
+        self.assertEqual(response.data['sales_count']['pos'], 0)
+
+    def test_invalid_month_returns_400(self):
+        response = self._get_analytics('?year=2026&month=13')
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_dashboard_restores_year_and_month_controls(self):
+        self.client.force_login(self.staff)
+
+        with patch('main.api_views.timezone.now', return_value=self.now):
+            response = self.client.get('/analytics/?year=&month=5')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '2026-05-01')
+        self.assertContains(response, '2026-05-31')
+        self.assertContains(response, '<option value="2026" selected>2026</option>')
+        self.assertContains(response, '<option value="5" selected>May</option>')
+        self.assertNotContains(response, '<option value=""')

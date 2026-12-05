@@ -72,3 +72,9 @@ def page_window(page_obj, radius=2):
         result.append(number)
         previous = number
     return result
+
+
+@register.filter
+def get_item(dictionary, key):
+    """Dictionary dan qiymat olish uchun: {{ dict|get_item:key }}"""
+    return dictionary.get(key)

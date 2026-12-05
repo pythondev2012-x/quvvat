@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../models/pos.dart';
@@ -205,6 +206,14 @@ class _PosScreenState extends State<PosScreen> {
         _paymentType = 'cash';
       });
       HapticFeedback.mediumImpact();
+      // POS yakunlanganda har bir mahsulot uchun alohida chekni chop etish
+      // sahifasini avtomatik ochamiz (agar mavjud bo'lsa).
+      await openPosReceiptForPrint(
+        context,
+        sale.allItemReceiptsUrl ?? sale.receiptUrl,
+        autoPrint: true,
+        silent: true,
+      );
       await showSaleReceipt(context, sale);
     } on ApiException catch (error) {
       if (mounted) {
@@ -713,6 +722,90 @@ Future<void> showSaleReceipt(BuildContext context, PosSale sale) {
                   ),
                 ],
               ),
+              if (sale.receiptUrl != null ||
+                  sale.allItemReceiptsUrl != null ||
+                  sale.itemReceipts.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  context.tr('posReceiptsIssued'),
+                  style: AppText.body(
+                    size: 11,
+                    weight: FontWeight.w600,
+                    color: AppColors.green,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (sale.receiptUrl != null)
+                  OutlinedButton.icon(
+                    onPressed: () => openPosReceiptForPrint(
+                      dialogContext,
+                      sale.receiptUrl,
+                    ),
+                    icon: const Icon(Icons.print_outlined, size: 18),
+                    label: Text(context.tr('posPrintReceipt')),
+                  ),
+                if (sale.allItemReceiptsUrl != null) ...[
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: () => openPosReceiptForPrint(
+                      dialogContext,
+                      sale.allItemReceiptsUrl,
+                      autoPrint: true,
+                    ),
+                    icon: const Icon(Icons.receipt_long_rounded, size: 18),
+                    label: Text(context.tr('posPrintAllItemReceipts')),
+                  ),
+                ],
+                if (sale.itemReceipts.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    context.tr('posItemReceipt'),
+                    style: AppText.body(size: 11, color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final receipt in sale.itemReceipts)
+                    if (receipt.receiptUrl != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => openPosReceiptForPrint(
+                            dialogContext,
+                            receipt.receiptUrl,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 6,
+                              horizontal: 4,
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.print_outlined,
+                                  size: 16,
+                                  color: AppColors.muted,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    '${receipt.itemIndex}/${receipt.totalItems} · ${receipt.name}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppText.body(size: 11),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.open_in_new_rounded,
+                                  size: 14,
+                                  color: AppColors.muted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                ],
+              ],
             ],
           ),
         ),
@@ -733,6 +826,41 @@ Future<void> showSaleReceipt(BuildContext context, PosSale sale) {
       );
     },
   );
+}
+
+Future<void> openPosReceiptForPrint(
+  BuildContext context,
+  String? url, {
+  bool autoPrint = false,
+  bool silent = false,
+}) async {
+  if (url == null || url.isEmpty) {
+    if (!silent && context.mounted) {
+      showAppSnack(context, context.tr('posOpenPrintFailed'), error: true);
+    }
+    return;
+  }
+  final uri = Uri.tryParse(
+    autoPrint && !url.contains('auto=')
+        ? (url.contains('?') ? '$url&auto=1' : '$url?auto=1')
+        : url,
+  );
+  if (uri == null) {
+    if (!silent && context.mounted) {
+      showAppSnack(context, context.tr('posOpenPrintFailed'), error: true);
+    }
+    return;
+  }
+  try {
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && !silent && context.mounted) {
+      showAppSnack(context, context.tr('posOpenPrintFailed'), error: true);
+    }
+  } catch (_) {
+    if (!silent && context.mounted) {
+      showAppSnack(context, context.tr('posOpenPrintFailed'), error: true);
+    }
+  }
 }
 
 Widget _receiptRow(String label, String value) {

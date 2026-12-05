@@ -239,6 +239,10 @@ class CartAdmin(ModelAdmin):
     inlines = [CartProductInline]
     actions = ["mark_shipping", "mark_delivered"]
 
+    def get_queryset(self, request):
+        # Faqat faol buyurtmalarni ko'rsatish: nofaol (1) va yetkazilgan (4) chiqmasin
+        return super().get_queryset(request).exclude(status__in=[1, 4])
+
     @admin.display(description="Kod", ordering="code")
     def code_short(self, obj):
         return str(obj.code)[:8]
@@ -275,10 +279,32 @@ class SaleItemInline(TabularInline):
     model = models.SaleItem
     extra = 0
     can_delete = False
-    readonly_fields = ["barcode", "name", "price", "count", "total"]
+    readonly_fields = [
+        "barcode",
+        "name",
+        "price",
+        "count",
+        "total",
+        "item_receipt_link",
+    ]
 
     def has_add_permission(self, request, obj=None):
         return False
+
+    @admin.display(description="Mahsulot cheki")
+    def item_receipt_link(self, obj):
+        if not obj or not obj.pk or not obj.sale_id:
+            return "—"
+        from django.urls import reverse
+
+        url = reverse(
+            "pos-sale-item-receipt",
+            kwargs={"code": obj.sale.code, "item_id": obj.pk},
+        )
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener">Chop etish</a>',
+            url,
+        )
 
 
 @admin.register(models.Sale)
@@ -290,6 +316,7 @@ class SaleAdmin(ModelAdmin):
         "items_count_display",
         "total_display",
         "created_at",
+        "receipt_links",
     ]
     list_filter = ["payment_type", ("created_at", admin.DateFieldListFilter)]
     search_fields = ["code", "seller__username", "items__name", "items__barcode"]
@@ -300,6 +327,7 @@ class SaleAdmin(ModelAdmin):
         "total",
         "note",
         "created_at",
+        "receipt_links",
     ]
     date_hierarchy = "created_at"
     list_select_related = ["seller"]
@@ -328,6 +356,23 @@ class SaleAdmin(ModelAdmin):
     @admin.display(description="Summa", ordering="total")
     def total_display(self, obj):
         return format_html("<b>{}</b> <small>so‘m</small>", _money(obj.total))
+
+    @admin.display(description="Cheklar")
+    def receipt_links(self, obj):
+        if not obj or not obj.pk:
+            return "—"
+        from django.urls import reverse
+
+        sale_url = reverse("pos-sale-receipt", kwargs={"code": obj.code})
+        all_items_url = reverse(
+            "pos-sale-all-item-receipts", kwargs={"code": obj.code}
+        )
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener">Sotuv cheki</a> · '
+            '<a href="{}" target="_blank" rel="noopener">Har bir mahsulot cheki</a>',
+            sale_url,
+            all_items_url,
+        )
 
 
 @admin.register(models.Banner)

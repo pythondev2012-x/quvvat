@@ -66,4 +66,22 @@ urlpatterns = [
     path('cart-personal/', views.cart_personal, name='cart_personal'),
     path('order/<str:cart_code>/', views.order, name='order'),
     path('thank-you/', views.thank_you, name='thank_you'),
+    path('analytics/', views.analytics_dashboard, name='analytics_dashboard'),
+
+    # POS cheklar (xodimlar uchun)
+    path(
+        'pos/receipt/<str:code>/',
+        views.pos_sale_receipt,
+        name='pos-sale-receipt',
+    ),
+    path(
+        'pos/receipt/<str:code>/items/all/',
+        views.pos_sale_all_item_receipts,
+        name='pos-sale-all-item-receipts',
+    ),
+    path(
+        'pos/receipt/<str:code>/items/<int:item_id>/',
+        views.pos_sale_item_receipt,
+        name='pos-sale-item-receipt',
+    ),
 ]

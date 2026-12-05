@@ -191,6 +191,16 @@ UNFOLD = {
                         'badge_variant': 'default',
                         'badge_style': 'solid',
                     },
+                    {
+                        'title': 'Sotuvlar (POS)',
+                        'icon': 'point_of_sale',
+                        'link': reverse_lazy('admin:main_sale_changelist'),
+                    },
+                    {
+                        'title': 'Statistika',
+                        'icon': 'analytics',
+                        'link': reverse_lazy('analytics_dashboard'),
+                    },
                 ],
             },
             {

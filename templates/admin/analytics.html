@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
 </head>
 <body>
+{% now "Y" as qv_cur_year %}
+{% now "n" as qv_cur_month %}
+{% now "Y-m-d" as qv_today %}
 <div class="qv-an">
 
   <div class="qv-an__brand" style="display: flex; align-items: center; gap: 0.7rem; padding: 0.8rem 1.1rem; background: #ffffff; border: 1.5px solid #0b0b0c; border-radius: 6px; box-shadow: 4px 4px 0 #0b0b0c;">

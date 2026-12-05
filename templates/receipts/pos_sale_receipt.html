@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sotuv cheki #{{ receipt.sale_code|slice:":8"|upper }}</title>
+  <style>
+    :root { --w: 80mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "DejaVu Sans Mono", "Consolas", "Courier New", monospace;
+      font-size: 12px;
+      color: #111;
+      background: #f3f4f6;
+    }
+    .sheet {
+      width: var(--w);
+      max-width: 100%;
+      margin: 0 auto;
+      background: #fff;
+      padding: 12px 10px;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: 700; }
+    .muted { color: #555; }
+    .store { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+    .subtitle { font-size: 11px; margin-top: 2px; }
+    .sep { border-top: 1px dashed #333; margin: 8px 0; }
+    .row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
+    .row span:last-child { text-align: right; }
+    .items { margin: 4px 0; }
+    .item { margin: 6px 0; }
+    .item-name { font-weight: 600; margin-bottom: 2px; word-break: break-word; }
+    .item-meta { display: flex; justify-content: space-between; gap: 8px; }
+    .total-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-top: 4px; }
+    .footer { margin-top: 10px; font-size: 11px; }
+    .actions { width: var(--w); max-width: 100%; margin: 10px auto 0; display: flex; gap: 8px; }
+    .btn {
+      flex: 1; display: inline-block; text-align: center; padding: 10px 8px;
+      border-radius: 8px; text-decoration: none; font: 600 12px system-ui, sans-serif;
+      border: 1px solid #d1d5db; color: #111; background: #fff; cursor: pointer;
+    }
+    .btn.primary { background: #111; color: #fff; border-color: #111; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { width: 100%; margin: 0; padding: 0; }
+      .actions { display: none; }
+      @page { margin: 4mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="center store">{{ receipt.store_name }}</div>
+    <div class="center subtitle muted">{{ receipt.store_subtitle }}</div>
+    <div class="sep"></div>
+
+    <div class="row"><span>Chek №</span><span class="bold">#{{ receipt.sale_code|slice:":8"|upper }}</span></div>
+    <div class="row"><span>Sana</span><span>{{ receipt.created_at }}</span></div>
+    {% if receipt.seller_name %}<div class="row"><span>Sotuvchi</span><span>{{ receipt.seller_name }}</span></div>{% endif %}
+    <div class="row"><span>To'lov turi</span><span>{{ receipt.payment_label }}</span></div>
+
+    <div class="sep"></div>
+
+    <div class="items">
+      {% for item in receipt.items %}
+      <div class="item">
+        <div class="item-name">{{ forloop.counter }}. {{ item.name }}</div>
+        <div class="item-meta muted">
+          <span>{{ item.count }} x {{ item.price_display }} so'm{% if item.barcode %} · {{ item.barcode }}{% endif %}</span>
+          <span class="bold" style="color:#111">{{ item.total_display }} so'm</span>
+        </div>
+      </div>
+      {% empty %}
+      <div class="muted">Mahsulotlar yo'q</div>
+      {% endfor %}
+    </div>
+
+    <div class="sep"></div>
+    <div class="row"><span>Jami mahsulotlar</span><span>{{ receipt.items_count }} ta</span></div>
+    <div class="total-row"><span>JAMI</span><span>{{ receipt.total_display }} so'm</span></div>
+    {% if receipt.note %}
+    <div class="sep"></div>
+    <div class="row"><span>Izoh</span><span>{{ receipt.note }}</span></div>
+    {% endif %}
+
+    <div class="sep"></div>
+    <div class="footer center muted">Xaridingiz uchun rahmat!</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" onclick="window.print()">Chop etish</button>
+    {% if all_item_receipts_url %}<a class="btn" href="{{ all_item_receipts_url }}{% if auto_print %}?auto=1{% endif %}">Har bir mahsulot cheki</a>{% endif %}
+  </div>
+
+  {% if auto_print %}
+  <script>window.addEventListener('load', function(){ setTimeout(function(){ window.print(); }, 250); });</script>
+  {% endif %}
+</body>
+</html>

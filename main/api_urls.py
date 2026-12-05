@@ -74,8 +74,21 @@ urlpatterns = [
         name='api-pos-sale-create',
     ),
     path(
+        'pos/sales/<str:code>/receipt/',
+        api_views.PosSaleReceiptView.as_view(),
+        name='api-pos-sale-receipt',
+    ),
+    path(
+        'pos/sales/<str:code>/items/<int:item_id>/receipt/',
+        api_views.PosSaleItemReceiptView.as_view(),
+        name='api-pos-sale-item-receipt',
+    ),
+    path(
         'pos/sales/<str:code>/',
         api_views.PosSaleDetailView.as_view(),
         name='api-pos-sale-detail',
     ),
+
+    # Analytics (faqat xodimlar)
+    path('analytics/', api_views.AnalyticsView.as_view(), name='api-analytics'),
 ]

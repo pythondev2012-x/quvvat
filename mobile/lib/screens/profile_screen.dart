@@ -11,6 +11,7 @@ import '../utils/formatters.dart';
 import '../utils/ui.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/language_sheet.dart';
+import 'analytics_screen.dart';
 import 'login_screen.dart';
 import 'orders_screen.dart';
 import 'pos_screen.dart';
@@ -57,7 +58,7 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
               ),
-              if (auth.user?.isStaff == true)
+              if (auth.user?.isStaff == true) ...[
                 _menuTile(
                   context,
                   icon: Icons.point_of_sale_rounded,
@@ -69,6 +70,18 @@ class ProfileScreen extends StatelessWidget {
                     );
                   },
                 ),
+                _menuTile(
+                  context,
+                  icon: Icons.analytics_rounded,
+                  iconColor: AppColors.red,
+                  title: context.tr('analyticsTitle'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AnalyticsScreen()),
+                    );
+                  },
+                ),
+              ],
             ],
             _menuTile(
               context,

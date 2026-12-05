@@ -1,7 +1,10 @@
 from decimal import Decimal
+from datetime import datetime, timedelta
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Case, Count, DecimalField, F, Q, Sum, When
+from django.db.models.functions import TruncDate
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -11,7 +14,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import models, serializers
+from . import models, receipts, serializers
 from .selectors import DEFAULT_MAX_SECTIONS, grouped_products
 from .serializers import duplicate_username_message
 from .tasks import queue_order_notification
@@ -36,6 +39,29 @@ def load_cart(cart_id):
         .filter(pk=cart_id)
         .first()
     )
+
+
+def cart_line_total_expression():
+    """Savat qatorining summasini SQL darajasida hisoblaydigan ifoda."""
+    return Case(
+        When(
+            product__discount_price__gt=0,
+            then=F('product__discount_price') * F('count'),
+        ),
+        default=F('product__price') * F('count'),
+        output_field=DecimalField(max_digits=14, decimal_places=2),
+    )
+
+
+def online_revenue(orders):
+    """Online buyurtmalar summasi — CartProduct.total_price bilan bir xil hisob."""
+    line_total = cart_line_total_expression()
+    total = (
+        models.CartProduct.objects
+        .filter(cart__in=orders)
+        .aggregate(total=Sum(line_total))['total']
+    )
+    return total or Decimal('0')
 
 
 def cart_response(request, cart, status_code=status.HTTP_200_OK):
@@ -89,6 +115,7 @@ class ApiRootView(APIView):
                 'checkout': request.build_absolute_uri(reverse('api-checkout')),
                 'pos_scan': request.build_absolute_uri(reverse('api-pos-scan')),
                 'pos_sales': request.build_absolute_uri(reverse('api-pos-sales')),
+                'analytics': request.build_absolute_uri(reverse('api-analytics')),
             }
         )
 
@@ -388,9 +415,10 @@ class OrderListView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        # Nofaol (1) va yetkazilgan (4) buyurtmalarni chiqarmaslik
         return (
             models.Cart.objects.filter(user=self.request.user)
-            .exclude(status=1)
+            .exclude(status__in=[1, 4])
             .prefetch_related('cartproduct_set__product__category')
             .order_by('-date')
         )
@@ -637,3 +665,206 @@ class PosSaleDetailView(generics.RetrieveAPIView):
             models.Sale.objects.select_related('seller')
             .prefetch_related('items')
         )
+
+
+class AnalyticsView(APIView):
+    """Sotuv statistikasi (faqat xodimlar)."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def get(self, request):
+        params = self.request.query_params
+
+        # Tanlov oynasidan keladigan bo'sh qiymatlar "tanlanmagan" degan ma'noni
+        # anglatadi. Masalan, ?year=&month=5 joriy yilning may oyi bo'yicha
+        # hisobot bo'lishi kerak, aks holda joriy oy qaytarilib qolardi.
+        today = timezone.localtime(timezone.now())
+        year_param = (params.get('year') or '').strip()
+        month_param = (params.get('month') or '').strip()
+        year_param = year_param or str(today.year)
+        month_param = month_param or str(today.month)
+
+        try:
+            year = int(year_param)
+            month = int(month_param)
+            if year < 1 or not 1 <= month <= 12:
+                raise ValueError
+            start_date = timezone.make_aware(datetime(year, month, 1))
+            if month == 12:
+                end_date = timezone.make_aware(datetime(year + 1, 1, 1))
+            else:
+                end_date = timezone.make_aware(datetime(year, month + 1, 1))
+        except (ValueError, TypeError):
+            return Response(
+                {'detail': 'Noto\'g\'ri yil yoki oy formati.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # POS sotuvlari
+        pos_sales = models.Sale.objects.filter(
+            created_at__gte=start_date,
+            created_at__lt=end_date
+        )
+
+        # Online buyurtmalar (Cart status 2,3,4,5)
+        online_orders = models.Cart.objects.filter(
+            status__in=[2, 3, 4, 5],
+            date__gte=start_date,
+            date__lt=end_date
+        )
+
+        # Jami daromad — kunlik guruhlangan natijalardan hisoblanadi,
+        # alohida aggregate so'rovlari kerak emas.
+        pos_by_day = {
+            row['day']: row['total'] or Decimal('0')
+            for row in (
+                pos_sales.annotate(day=TruncDate('created_at'))
+                .values('day')
+                .annotate(total=Sum('total'))
+            )
+        }
+        online_by_day = {
+            row['day']: row['total'] or Decimal('0')
+            for row in (
+                models.CartProduct.objects
+                .filter(cart__in=online_orders)
+                .annotate(day=TruncDate('cart__date'))
+                .values('day')
+                .annotate(total=Sum(cart_line_total_expression()))
+            )
+        }
+
+        pos_revenue = sum(pos_by_day.values(), Decimal('0'))
+        online_revenue_total = sum(online_by_day.values(), Decimal('0'))
+        total_revenue = pos_revenue + online_revenue_total
+
+        # To'lov turi bo'yicha (POS)
+        payment_stats = pos_sales.values('payment_type').annotate(
+            count=Count('id'),
+            total=Sum('total')
+        ).order_by('-total')
+
+        # Eng ko'p sotilgan mahsulotlar (POS)
+        top_products = (
+            models.SaleItem.objects
+            .filter(sale__created_at__gte=start_date, sale__created_at__lt=end_date)
+            .values('name', 'barcode')
+            .annotate(
+                total_sold=Sum('count'),
+                revenue=Sum('total')
+            )
+            .order_by('-total_sold')[:10]
+        )
+
+        # Kunlik statistika — 62 ta so'rov o'rniga 2 ta guruhlangan so'rov.
+        daily_stats = []
+        current = start_date
+        while current < end_date:
+            day = current.date()
+            day_pos = pos_by_day.get(day, Decimal('0'))
+            day_online = online_by_day.get(day, Decimal('0'))
+            daily_stats.append({
+                'date': day.strftime('%Y-%m-%d'),
+                'pos_revenue': float(day_pos),
+                'online_revenue': float(day_online),
+                'total_revenue': float(day_pos + day_online),
+            })
+            current += timedelta(days=1)
+
+        return Response({
+            'period': {
+                'start': start_date.strftime('%Y-%m-%d'),
+                'end': (end_date - timedelta(days=1)).strftime('%Y-%m-%d'),
+            },
+            'revenue': {
+                'pos': float(pos_revenue),
+                'online': float(online_revenue_total),
+                'total': float(total_revenue),
+            },
+            'sales_count': {
+                'pos': pos_sales.count(),
+                'online': online_orders.count(),
+                'total': pos_sales.count() + online_orders.count(),
+            },
+            'payment_breakdown': [
+                {
+                    'type': item['payment_type'],
+                    'label': dict(models.PAYMENT_TYPES).get(item['payment_type'], item['payment_type']),
+                    'count': item['count'],
+                    'total': float(item['total']),
+                }
+                for item in payment_stats
+            ],
+            'top_products': [
+                {
+                    'name': item['name'],
+                    'barcode': item['barcode'],
+                    'sold': item['total_sold'],
+                    'revenue': float(item['revenue']),
+                }
+                for item in top_products
+            ],
+            'daily_stats': daily_stats,
+        })
+
+
+class PosSaleReceiptView(APIView):
+    """POS sotuvining to'liq chek ma'lumoti (faqat xodimlar)."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def get(self, request, code):
+        sale = get_object_or_404(
+            models.Sale.objects.select_related('seller').prefetch_related('items'),
+            code=code,
+        )
+        output_format = request.query_params.get('format', '').lower()
+        if output_format == 'text':
+            return HttpResponse(
+                receipts.sale_receipt_text(sale),
+                content_type='text/plain; charset=utf-8',
+            )
+        payload = receipts.sale_receipt_payload(sale, request=request)
+        return Response(payload)
+
+
+class PosSaleItemReceiptView(APIView):
+    """POS sotuvining bitta mahsuloti uchun alohida chek (faqat xodimlar)."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def get(self, request, code, item_id):
+        sale = get_object_or_404(
+            models.Sale.objects.select_related('seller').prefetch_related('items'),
+            code=code,
+        )
+        items = list(sale.items.all())
+        item = None
+        index = 1
+        for idx, current in enumerate(items, start=1):
+            if current.pk == item_id:
+                item = current
+                index = idx
+                break
+        if item is None:
+            return Response(
+                {'detail': "Chek uchun mahsulot topilmadi."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        output_format = request.query_params.get('format', '').lower()
+        if output_format == 'text':
+            return HttpResponse(
+                receipts.item_receipt_text(
+                    sale, item, index=index, total_items=len(items)
+                ),
+                content_type='text/plain; charset=utf-8',
+            )
+        payload = receipts.item_receipt_payload(
+            sale,
+            item,
+            index=index,
+            total_items=len(items),
+            request=request,
+        )
+        return Response(payload)

@@ -1,4 +1,4 @@
-{% load humanize i18n %}
+{% load humanize i18n i18n_extras %}
 <article class="card">
   <a class="card-img" href="{% url 'product_detail' product.code %}">
     {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.display_name }}" loading="lazy">{% endif %}
@@ -17,10 +17,20 @@
     </p>
     <div class="card-actions">
       {% if product.count > 0 %}
-        <a class="btn btn--dark btn--grow" href="{% url 'add_to_cart' product.code %}">
-          <span class="card-action-long">{% trans "Savatga qo'shish" %}</span>
-          <span class="card-action-short">{% trans "Savatga" %}</span>
-        </a>
+        {% if product.id in cart_counts %}
+          {% with cart_item=cart_counts|get_item:product.id %}
+          <div class="cart-counter">
+            <a class="btn btn--dark" href="{% url 'cart_product_count_minus' cartproduct_code=cart_item.code %}">-</a>
+            <span>{{ cart_item.count }}</span>
+            <a class="btn btn--dark" href="{% url 'add_to_cart' product.code %}">+</a>
+          </div>
+          {% endwith %}
+        {% else %}
+          <a class="btn btn--dark btn--grow" href="{% url 'add_to_cart' product.code %}">
+            <span class="card-action-long">{% trans "Savatga qo'shish" %}</span>
+            <span class="card-action-short">{% trans "Savatga" %}</span>
+          </a>
+        {% endif %}
       {% else %}
         <span class="btn btn--disabled btn--grow">{% trans "Tugagan" %}</span>
       {% endif %}

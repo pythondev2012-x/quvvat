@@ -3,6 +3,7 @@ from django.db import IntegrityError
 from rest_framework import serializers
 
 from . import models
+from . import receipts
 
 User = get_user_model()
 
@@ -393,6 +394,9 @@ class PosSaleSerializer(serializers.ModelSerializer):
         source='get_payment_type_display', read_only=True
     )
     items_count = serializers.IntegerField(read_only=True)
+    receipt_url = serializers.SerializerMethodField()
+    all_item_receipts_url = serializers.SerializerMethodField()
+    item_receipts = serializers.SerializerMethodField()
 
     class Meta:
         model = models.Sale
@@ -407,4 +411,59 @@ class PosSaleSerializer(serializers.ModelSerializer):
             'items_count',
             'items',
             'created_at',
+            'receipt_url',
+            'all_item_receipts_url',
+            'item_receipts',
         ]
+
+    def _request(self):
+        return self.context.get('request')
+
+    def get_receipt_url(self, obj):
+        request = self._request()
+        if request is None:
+            return None
+        from django.urls import reverse
+
+        return request.build_absolute_uri(
+            reverse('pos-sale-receipt', kwargs={'code': obj.code})
+        )
+
+    def get_all_item_receipts_url(self, obj):
+        request = self._request()
+        if request is None:
+            return None
+        from django.urls import reverse
+
+        return request.build_absolute_uri(
+            reverse('pos-sale-all-item-receipts', kwargs={'code': obj.code})
+        )
+
+    def get_item_receipts(self, obj):
+        """Har bir sotuv qatori (mahsulot) uchun alohida chek ma'lumoti/URL."""
+        request = self._request()
+        items = list(obj.items.all())
+        total_items = len(items)
+        result = []
+        for index, item in enumerate(items, start=1):
+            payload = receipts.item_receipt_payload(
+                obj,
+                item,
+                index=index,
+                total_items=total_items,
+                request=request,
+            )
+            result.append(
+                {
+                    'item_id': payload['item_id'],
+                    'item_index': payload['item_index'],
+                    'total_items': payload['total_items'],
+                    'name': payload['name'],
+                    'barcode': payload['barcode'],
+                    'count': payload['count'],
+                    'total': payload['total'],
+                    'total_display': payload['total_display'],
+                    'receipt_url': payload['receipt_url'],
+                }
+            )
+        return result
