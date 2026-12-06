@@ -77,7 +77,8 @@ class ApiSmokeTests(TestCase):
         self.assertEqual(response.data['count'], 1)
         self.assertEqual(len(response.data['results'][0]['products']), 1)
 
-    def test_register_cart_and_checkout(self):
+    @patch('main.telegram.send_phone_verification_code', return_value=True)
+    def test_register_cart_and_checkout(self, mock_send):
         verification = self.client.post(
             '/api/auth/phone/request/',
             {'phone': '998901112233'},
@@ -527,7 +528,8 @@ class ApiSecurityTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('login allaqachon band', str(response.data['username'][0]))
 
-    def test_registration_requires_verified_phone(self):
+    @patch('main.telegram.send_phone_verification_code', return_value=True)
+    def test_registration_requires_verified_phone(self, mock_send):
         response = self.client.post(
             '/api/auth/register/',
             {
