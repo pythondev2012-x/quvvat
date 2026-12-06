@@ -753,6 +753,11 @@ class L10n {
       'ru': 'Введите номер телефона полностью',
       'en': 'Enter a complete phone number',
     },
+    'emailInvalid': {
+      'uz': "Email manzilini to'g'ri kiriting",
+      'ru': 'Введите корректный адрес электронной почты',
+      'en': 'Enter a valid email address',
+    },
     'codeRequired': {
       'uz': 'Tasdiqlash kodini kiriting',
       'ru': 'Введите код подтверждения',

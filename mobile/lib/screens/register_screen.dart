@@ -249,8 +249,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   if (text.isEmpty) {
                     return null;
                   }
-                  if (!text.contains('@') || !text.contains('.')) {
-                    return context.tr('error');
+                  // Serverdagi tekshiruv bilan bir xil format.
+                  final emailPattern = RegExp(
+                    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                  );
+                  if (!emailPattern.hasMatch(text)) {
+                    return context.tr('emailInvalid');
                   }
                   return null;
                 },

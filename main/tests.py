@@ -560,6 +560,23 @@ class ApiSecurityTests(TestCase):
         self.assertEqual(wrong.status_code, 400)
         self.assertIn('code', wrong.data)
 
+    def test_registration_rejects_invalid_email(self):
+        response = self.client.post(
+            '/api/auth/register/',
+            {
+                'username': 'bad_email_user',
+                'email': 'fghfghf',
+                'password': 'secret123',
+                'confirm_password': 'secret123',
+                'phone': '998900000009',
+                'verification_token': 'not-a-real-token',
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('email', response.data)
+        self.assertFalse(User.objects.filter(username='bad_email_user').exists())
+
 
 @override_settings(AUTO_TRANSLATE=False)
 class PosApiTests(TestCase):
