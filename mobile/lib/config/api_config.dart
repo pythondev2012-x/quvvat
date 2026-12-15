@@ -1,13 +1,11 @@
 /// API manzili bilan ishlash.
 ///
-/// Standart manzil Android emulyator uchun `10.0.2.2` (kompyuterning
-/// localhost'i). Haqiqiy telefonda ilova sozlamalarida kompyuterning
-/// lokal IP manzilini kiritish kerak, masalan:
-/// `http://192.168.1.10:8000/api`.
+/// Production: PythonAnywhere domeni. Lokal sinov uchun build vaqtida
+/// `--dart-define=API_BASE_URL=http://192.168.1.10:8000/api` bering.
 class ApiConfig {
   static const String defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://quvvat.onrender.com/api',
+    defaultValue: 'https://s1lent.pythonanywhere.com/api',
   );
 
   static String baseUrl = defaultBaseUrl;

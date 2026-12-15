@@ -41,6 +41,11 @@ ALLOWED_HOSTS = [h.strip() for h in _hosts.split(',') if h.strip()] or ['*']
 # CSRF uchun ishonchli domenlar (vergul bilan): https://example.com
 _csrf = os.getenv('CSRF_TRUSTED_ORIGINS', '').strip()
 CSRF_TRUSTED_ORIGINS = [c.strip() for c in _csrf.split(',') if c.strip()]
+if not CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS = [
+        'https://s1lent.pythonanywhere.com',
+        'https://www.s1lent.pythonanywhere.com',
+    ]
 
 # Mobil ro'yxatdan o'tishda telefonni Telegram orqali tasdiqlash.
 # Telegram sozlanmagan bo'lsa, DEBUG rejimida kod API javobida qaytariladi —
