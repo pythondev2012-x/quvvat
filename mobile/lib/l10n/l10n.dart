@@ -783,6 +783,36 @@ class L10n {
       'ru': 'Быстрые разделы',
       'en': 'Quick sections',
     },
+    'updateAvailable': {
+      'uz': 'Yangilanish mavjud',
+      'ru': 'Доступно обновление',
+      'en': 'Update available',
+    },
+    'updateAvailableText': {
+      'uz': "Ilovaning yangi versiyasi chiqdi. Yangilab oling.",
+      'ru': 'Доступна новая версия приложения. Обновите приложение.',
+      'en': 'A new version of the app is available. Please update.',
+    },
+    'currentVersion': {
+      'uz': 'Joriy versiya',
+      'ru': 'Текущая версия',
+      'en': 'Current version',
+    },
+    'newVersion': {
+      'uz': 'Yangi versiya',
+      'ru': 'Новая версия',
+      'en': 'New version',
+    },
+    'later': {
+      'uz': 'Keyinroq',
+      'ru': 'Позже',
+      'en': 'Later',
+    },
+    'updateNow': {
+      'uz': 'Yangilash',
+      'ru': 'Обновить',
+      'en': 'Update',
+    },
     'adminPosDesc': {
       'uz': 'Kassada sotuv qilish va chek chiqarish',
       'ru': 'Продажи на кассе и чеки',

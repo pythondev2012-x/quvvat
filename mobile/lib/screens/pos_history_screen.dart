@@ -7,6 +7,7 @@ import '../models/pos.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/pagination_bar.dart';
 import '../widgets/states.dart';
 import 'pos_screen.dart';
 
@@ -19,54 +20,32 @@ class PosHistoryScreen extends StatefulWidget {
 }
 
 class _PosHistoryScreenState extends State<PosHistoryScreen> {
-  final ScrollController _scrollController = ScrollController();
   final List<PosSale> _sales = [];
+  static const int _pageSize = 20;
 
   bool _loading = true;
-  bool _loadingMore = false;
-  bool _hasMore = false;
   bool _todayOnly = false;
   int _page = 1;
+  int _totalPages = 1;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     _load(reset: true);
   }
 
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.extentAfter < 240) {
-      _loadMore();
-    }
-  }
-
-  Future<void> _load({required bool reset}) async {
-    if (!reset && (_loadingMore || !_hasMore)) {
-      return;
-    }
-    final page = reset ? 1 : _page;
+  Future<void> _load({bool reset = false, int? page}) async {
+    final targetPage = reset ? 1 : (page ?? _page);
     setState(() {
-      if (reset) {
-        _loading = true;
-        _error = null;
-      } else {
-        _loadingMore = true;
-      }
+      _loading = true;
+      _error = null;
     });
     try {
       final data = await context.read<ApiClient>().get(
         '/pos/sales/',
         query: {
-          'page': page,
+          'page': targetPage,
           if (_todayOnly) 'today': 1,
         },
       );
@@ -74,48 +53,35 @@ class _PosHistoryScreenState extends State<PosHistoryScreen> {
         data,
         (json) => PosSale.fromJson(json),
       );
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
+      final totalPages = parsed.count <= 0
+          ? 1
+          : ((parsed.count + _pageSize - 1) ~/ _pageSize);
       setState(() {
-        if (reset) {
-          _sales
-            ..clear()
-            ..addAll(parsed.results);
-        } else {
-          _sales.addAll(parsed.results);
-        }
-        _hasMore = parsed.hasMore && parsed.results.isNotEmpty;
-        _page = page + 1;
+        _sales
+          ..clear()
+          ..addAll(parsed.results);
+        _page = targetPage;
+        _totalPages = totalPages < 1 ? 1 : totalPages;
       });
     } on ApiException catch (error) {
-      if (mounted) {
-        setState(() => _error = error.message);
-      }
+      if (mounted) setState(() => _error = error.message);
     } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _loadingMore = false;
-        });
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
-  void _loadMore() {
-    if (_hasMore && !_loadingMore && !_loading) {
-      _load(reset: false);
-    }
+  void _goToPage(int page) {
+    if (page < 1 || page > _totalPages || page == _page) return;
+    _load(page: page);
   }
 
   void _setToday(bool today) {
-    if (_todayOnly == today) {
-      return;
-    }
+    if (_todayOnly == today) return;
     setState(() {
       _todayOnly = today;
-      _hasMore = false;
       _page = 1;
+      _totalPages = 1;
     });
     _load(reset: true);
   }
@@ -188,17 +154,23 @@ class _PosHistoryScreenState extends State<PosHistoryScreen> {
       color: AppColors.red,
       onRefresh: () => _load(reset: true),
       child: ListView.separated(
-        controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-        itemCount: _sales.length + (_loadingMore ? 1 : 0),
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemCount: _sales.length + 1,
+        separatorBuilder: (_, index) =>
+            index >= _sales.length - 1 ? const SizedBox.shrink() : const SizedBox(height: 8),
         itemBuilder: (context, index) {
           if (index >= _sales.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: AppLoader(size: 22),
-            );
+            return _loading
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: AppLoader(size: 22),
+                  )
+                : PaginationBar(
+                    currentPage: _page,
+                    totalPages: _totalPages,
+                    onPageSelected: _goToPage,
+                  );
           }
           final sale = _sales[index];
           return Material(

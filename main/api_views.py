@@ -93,6 +93,21 @@ def add_product_to_cart(cart, product, count):
     return False
 
 
+
+class AppVersionView(APIView):
+    """Mobil ilova uchun oxirgi versiya (saytdan o'rnatishda yangilanish tekshiruvi)."""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response({
+            'android': {
+                'version_name': settings.MOBILE_ANDROID_VERSION_NAME,
+                'version_code': int(settings.MOBILE_ANDROID_VERSION_CODE),
+                'url': request.build_absolute_uri('/download/android/'),
+                'required': False,
+            }
+        })
+
 class ApiRootView(APIView):
     """API hujjati faqat xodimlar uchun ochiq."""
 

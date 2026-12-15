@@ -5,6 +5,8 @@ import '../l10n/l10n.dart';
 import '../providers/cart_provider.dart';
 import '../providers/shell_controller.dart';
 import '../providers/wishlist_provider.dart';
+import '../services/api_client.dart';
+import '../services/update_service.dart';
 import '../theme/app_theme.dart';
 import 'cart_screen.dart';
 import 'catalog_screen.dart';
@@ -12,8 +14,23 @@ import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'wishlist_screen.dart';
 
-class MainShell extends StatelessWidget {
+class MainShell extends StatefulWidget {
   const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        UpdateService.check(context, context.read<ApiClient>());
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

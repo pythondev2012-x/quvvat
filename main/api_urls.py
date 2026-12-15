@@ -5,6 +5,9 @@ from . import api_views
 urlpatterns = [
     path('', api_views.ApiRootView.as_view(), name='api-root'),
 
+    # Ilova versiyasi (mobil yangilanish tekshiruvi)
+    path('app-version/', api_views.AppVersionView.as_view(), name='api-app-version'),
+
     # Katalog
     path('categories/', api_views.CategoryListView.as_view(), name='api-categories'),
     path(

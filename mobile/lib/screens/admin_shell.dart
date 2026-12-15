@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../services/api_client.dart';
+import '../services/update_service.dart';
+import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import 'admin_dashboard_screen.dart';
 import 'analytics_screen.dart';
@@ -21,6 +24,16 @@ class AdminShell extends StatefulWidget {
 
 class _AdminShellState extends State<AdminShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        UpdateService.check(context, context.read<ApiClient>());
+      }
+    });
+  }
 
   void _select(int index) {
     if (index == _index) {

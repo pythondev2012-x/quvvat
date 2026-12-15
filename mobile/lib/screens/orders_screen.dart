@@ -7,6 +7,7 @@ import '../models/paginated.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/pagination_bar.dart';
 import '../widgets/states.dart';
 import '../widgets/status_chip.dart';
 import 'order_detail_screen.dart';
@@ -19,89 +20,56 @@ class OrdersScreen extends StatefulWidget {
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
-  final ScrollController _scrollController = ScrollController();
   final List<Cart> _orders = [];
+  static const int _pageSize = 20;
 
   bool _loading = true;
-  bool _loadingMore = false;
-  bool _hasMore = false;
   int _page = 1;
+  int _totalPages = 1;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     _load(reset: true);
   }
 
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.extentAfter < 240) {
-      _loadMore();
-    }
-  }
-
-  Future<void> _load({required bool reset}) async {
-    if (!reset && (_loadingMore || !_hasMore)) {
-      return;
-    }
-    final page = reset ? 1 : _page;
+  Future<void> _load({bool reset = false, int? page}) async {
+    final targetPage = reset ? 1 : (page ?? _page);
     setState(() {
-      if (reset) {
-        _loading = true;
-        _error = null;
-      } else {
-        _loadingMore = true;
-      }
+      _loading = true;
+      _error = null;
     });
     try {
       final data = await context.read<ApiClient>().get(
         '/orders/',
-        query: {'page': page},
+        query: {'page': targetPage},
       );
       final parsed = Paginated<Cart>.fromJson(
         data,
         (json) => Cart.fromJson(json),
       );
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
+      final totalPages = parsed.count <= 0
+          ? 1
+          : ((parsed.count + _pageSize - 1) ~/ _pageSize);
       setState(() {
-        if (reset) {
-          _orders
-            ..clear()
-            ..addAll(parsed.results);
-        } else {
-          _orders.addAll(parsed.results);
-        }
-        _hasMore = parsed.hasMore && parsed.results.isNotEmpty;
-        _page = page + 1;
+        _orders
+          ..clear()
+          ..addAll(parsed.results);
+        _page = targetPage;
+        _totalPages = totalPages < 1 ? 1 : totalPages;
       });
     } on ApiException catch (error) {
-      if (mounted) {
-        setState(() => _error = error.message);
-      }
+      if (mounted) setState(() => _error = error.message);
     } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _loadingMore = false;
-        });
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
-  void _loadMore() {
-    if (_hasMore && !_loadingMore && !_loading) {
-      _load(reset: false);
-    }
+  void _goToPage(int page) {
+    if (page < 1 || page > _totalPages || page == _page) return;
+    _load(page: page);
   }
 
   @override
@@ -138,17 +106,23 @@ class _OrdersScreenState extends State<OrdersScreen> {
       color: AppColors.red,
       onRefresh: () => _load(reset: true),
       child: ListView.separated(
-        controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-        itemCount: _orders.length + (_loadingMore ? 1 : 0),
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemCount: _orders.length + 1,
+        separatorBuilder: (_, index) =>
+            index >= _orders.length - 1 ? const SizedBox.shrink() : const SizedBox(height: 10),
         itemBuilder: (context, index) {
           if (index >= _orders.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: AppLoader(size: 22),
-            );
+            return _loading
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: AppLoader(size: 22),
+                  )
+                : PaginationBar(
+                    currentPage: _page,
+                    totalPages: _totalPages,
+                    onPageSelected: _goToPage,
+                  );
           }
           final order = _orders[index];
           return Material(
@@ -174,47 +148,35 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          '${context.tr('orderCode')} #${shortCode(order.code).toUpperCase()}',
-                          style: AppText.body(
-                            size: 13,
-                            weight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            order.code.toUpperCase(),
+                            style: AppText.body(
+                              size: 13,
+                              weight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                        const Spacer(),
-                        StatusChip(
-                          status: order.status,
-                          label: context.tr(
-                            'status${order.status == 0 ? 1 : order.status}',
-                          ),
-                        ),
+                        StatusChip(status: order.status, label: order.statusDisplay),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       formatDate(order.date),
-                      style: AppText.body(
-                        size: 11,
-                        color: AppColors.muted,
-                      ),
+                      style: AppText.body(size: 12, color: AppColors.muted),
                     ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
                         Text(
-                          '${order.countProduct} ${context.tr('itemCount')}',
-                          style: AppText.body(
-                            size: 12,
-                            color: AppColors.muted,
-                          ),
+                          '${context.tr('total')}: ${formatPrice(order.cartTotalPrice, currency)}',
+                          style: AppText.body(size: 13, weight: FontWeight.w600),
                         ),
                         const Spacer(),
-                        Text(
-                          formatPrice(order.cartTotalPrice, currency),
-                          style: AppText.body(
-                            size: 14,
-                            weight: FontWeight.w700,
-                          ),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: AppColors.muted,
                         ),
                       ],
                     ),

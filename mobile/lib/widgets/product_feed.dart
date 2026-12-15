@@ -10,6 +10,7 @@ import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import '../utils/actions.dart';
 import '../utils/ui.dart';
+import 'pagination_bar.dart';
 import 'product_card.dart';
 import 'states.dart';
 
@@ -36,16 +37,16 @@ class _ProductFeedState extends State<ProductFeed> {
   final List<Product> _items = [];
 
   bool _loading = true;
-  bool _loadingMore = false;
-  bool _hasMore = false;
   int _page = 1;
+  int _totalPages = 1;
   int _requestId = 0;
   String? _error;
+
+  static const int _pageSize = 20;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     _load(reset: true);
   }
 
@@ -61,37 +62,23 @@ class _ProductFeedState extends State<ProductFeed> {
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _onScroll() {
-    if (_scrollController.position.extentAfter < 320) {
-      _loadMore();
-    }
-  }
-
-  Future<void> _load({required bool reset}) async {
-    if (!reset && (_loadingMore || !_hasMore)) {
-      return;
-    }
+  Future<void> _load({bool reset = false, int? page}) async {
     final requestId = ++_requestId;
-    final page = reset ? 1 : _page;
+    final targetPage = reset ? 1 : (page ?? _page);
     setState(() {
-      if (reset) {
-        _loading = true;
-        _error = null;
-      } else {
-        _loadingMore = true;
-      }
+      _loading = true;
+      _error = null;
     });
 
     try {
       final data = await context.read<ApiClient>().get(
         '/products/',
         query: {
-          'page': page,
+          'page': targetPage,
           'ordering': widget.ordering,
           if (widget.query.trim().isNotEmpty) 'q': widget.query.trim(),
           if (widget.categoryId != null) 'category': widget.categoryId,
@@ -104,38 +91,40 @@ class _ProductFeedState extends State<ProductFeed> {
         data,
         (json) => Product.fromJson(json),
       );
+      final totalPages = parsed.count <= 0
+          ? 1
+          : ((parsed.count + _pageSize - 1) ~/ _pageSize);
       setState(() {
-        if (reset) {
-          _items
-            ..clear()
-            ..addAll(parsed.results);
-        } else {
-          _items.addAll(parsed.results);
-        }
-        _hasMore = parsed.hasMore && parsed.results.isNotEmpty;
-        _page = page + 1;
+        _items
+          ..clear()
+          ..addAll(parsed.results);
+        _page = targetPage;
+        _totalPages = totalPages < 1 ? 1 : totalPages;
         _error = null;
       });
     } on ApiException catch (error) {
       if (mounted && requestId == _requestId) {
         setState(() => _error = error.message);
-        if (!reset) {
-          showAppSnack(context, error.message, error: true);
-        }
+        showAppSnack(context, error.message, error: true);
       }
     } finally {
       if (mounted && requestId == _requestId) {
         setState(() {
           _loading = false;
-          _loadingMore = false;
         });
       }
     }
   }
 
-  void _loadMore() {
-    if (_hasMore && !_loadingMore && !_loading) {
-      _load(reset: false);
+  void _goToPage(int page) {
+    if (page < 1 || page > _totalPages || page == _page) return;
+    _load(page: page);
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -197,13 +186,18 @@ class _ProductFeedState extends State<ProductFeed> {
               ),
             ),
           ),
-          if (_loadingMore)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 22),
-                child: AppLoader(size: 22),
-              ),
-            ),
+          SliverToBoxAdapter(
+            child: _loading
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: AppLoader(size: 22),
+                  )
+                : PaginationBar(
+                    currentPage: _page,
+                    totalPages: _totalPages,
+                    onPageSelected: _goToPage,
+                  ),
+          ),
         ],
       ),
     );
