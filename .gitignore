@@ -29,3 +29,5 @@ Thumbs.db
 # Go servis (build natijalari)
 go-service/*.exe
 go-service/quvvat-gateway
+downloads/quvvat.apk
+data_dump.json
