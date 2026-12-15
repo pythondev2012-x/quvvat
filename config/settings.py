@@ -35,7 +35,12 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-me-in-production')
 # Production'da DEBUG=0 bering; standart qiymat lokal ish uchun 1.
 DEBUG = os.getenv('DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = ["*"]
+_hosts = os.getenv('ALLOWED_HOSTS', '*').strip()
+ALLOWED_HOSTS = [h.strip() for h in _hosts.split(',') if h.strip()] or ['*']
+
+# CSRF uchun ishonchli domenlar (vergul bilan): https://example.com
+_csrf = os.getenv('CSRF_TRUSTED_ORIGINS', '').strip()
+CSRF_TRUSTED_ORIGINS = [c.strip() for c in _csrf.split(',') if c.strip()]
 
 # Mobil ro'yxatdan o'tishda telefonni Telegram orqali tasdiqlash.
 # Telegram sozlanmagan bo'lsa, DEBUG rejimida kod API javobida qaytariladi —
@@ -278,11 +283,21 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 def _database_config():
-    """Baza sozlamasi: avval DATABASE_URL (Render), bo'lmasa DB_* lar.
+    """Baza sozlamasi.
 
-    Render Postgres `DATABASE_URL` beradi, lokal ishda esa `.env` dagi
-    DB_* o'zgaruvchilari ishlatiladi. Ikkalasi ham qo'llab-quvvatlanadi.
+    - USE_SQLITE=1 (yoki PYTHONANYWHERE_DOMAIN muhitida) -> SQLite.
+    - DATABASE_URL berilgan bo'lsa -> Postgres (Render/production).
+    - Aks holda DB_* o'zgaruvchilari -> Postgres (lokal/default).
     """
+    use_sqlite = os.getenv('USE_SQLITE', '0') == '1' or bool(
+        os.getenv('PYTHONANYWHERE_DOMAIN')
+    )
+    if use_sqlite:
+        return {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / os.getenv('SQLITE_NAME', 'db.sqlite3'),
+        }
+
     config = {
         'ENGINE': 'django.db.backends.postgresql',
         'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
