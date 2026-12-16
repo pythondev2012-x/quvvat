@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,10 +17,11 @@ class UpdateService {
     _checked = true;
     try {
       final data = await api.get('/app-version/');
-      final android = asMap(asMap(data)['android']);
-      final latestCode = asInt(android['version_code']);
-      final latestName = asString(android['version_name']);
-      final url = asString(android['url']);
+      final platformKey = Platform.isIOS ? 'ios' : 'android';
+      final info = asMap(asMap(data)[platformKey]);
+      final latestCode = asInt(info['version_code']);
+      final latestName = asString(info['version_name']);
+      final url = asString(info['url']);
       if (latestCode <= AppVersion.code || url.isEmpty) return;
       if (!context.mounted) return;
       await showDialog<void>(

@@ -31,3 +31,5 @@ go-service/*.exe
 go-service/quvvat-gateway
 downloads/quvvat.apk
 data_dump.json
+downloads/quvvat-ios.ipa
+downloads/quvvat-macos.zip

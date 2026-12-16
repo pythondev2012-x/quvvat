@@ -105,6 +105,12 @@ class AppVersionView(APIView):
                 'version_code': int(settings.MOBILE_ANDROID_VERSION_CODE),
                 'url': request.build_absolute_uri('/download/android/'),
                 'required': False,
+            },
+            'ios': {
+                'version_name': settings.MOBILE_IOS_VERSION_NAME,
+                'version_code': int(settings.MOBILE_IOS_VERSION_CODE),
+                'url': request.build_absolute_uri('/download/ios/'),
+                'required': False,
             }
         })
 

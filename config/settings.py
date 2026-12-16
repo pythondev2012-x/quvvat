@@ -416,9 +416,11 @@ CELERY_TASK_ALWAYS_EAGER = os.getenv('CELERY_TASK_ALWAYS_EAGER', '0') == '1'
 # O'chirish uchun AUTO_TRANSLATE=0 muhit o'zgaruvchisini bering.
 AUTO_TRANSLATE = os.getenv('AUTO_TRANSLATE', '1') == '1'
 
-# Mobil ilova yangilanishi (saytdan APK o'rnatilganda tekshirish uchun).
+# Mobil ilova yangilanishi (saytdan APK/IPA o'rnatilganda tekshirish uchun).
 MOBILE_ANDROID_VERSION_NAME = os.getenv('MOBILE_ANDROID_VERSION_NAME', '1.3.0')
 MOBILE_ANDROID_VERSION_CODE = int(os.getenv('MOBILE_ANDROID_VERSION_CODE', '4'))
+MOBILE_IOS_VERSION_NAME = os.getenv('MOBILE_IOS_VERSION_NAME', '1.3.0')
+MOBILE_IOS_VERSION_CODE = int(os.getenv('MOBILE_IOS_VERSION_CODE', '4'))
 
 
 # Static files (CSS, JavaScript, Images)
