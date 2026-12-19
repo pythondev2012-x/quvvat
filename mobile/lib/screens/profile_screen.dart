@@ -14,6 +14,8 @@ import 'orders_screen.dart';
 import 'register_screen.dart';
 import 'settings_screen.dart';
 import 'wishlist_screen.dart';
+import 'admin_products_screen.dart';
+import 'admin_orders_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -34,26 +36,49 @@ class ProfileScreen extends StatelessWidget {
               _guestHeader(context),
             const SizedBox(height: 22),
             if (auth.isLoggedIn) ...[
-              _menuTile(
-                context,
-                icon: Icons.receipt_long_outlined,
-                title: context.tr('myOrders'),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const OrdersScreen()),
-                  );
-                },
-              ),
-              _menuTile(
-                context,
-                icon: Icons.favorite_border_rounded,
-                title: context.tr('wishlist'),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const WishlistScreen()),
-                  );
-                },
-              ),
+              if (auth.isAdmin) ...[
+                _menuTile(
+                  context,
+                  icon: Icons.inventory_2_outlined,
+                  title: context.tr('productsWindow'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminProductsScreen()),
+                    );
+                  },
+                ),
+                _menuTile(
+                  context,
+                  icon: Icons.receipt_long_outlined,
+                  title: context.tr('ordersSection'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminOrdersScreen()),
+                    );
+                  },
+                ),
+              ] else ...[
+                _menuTile(
+                  context,
+                  icon: Icons.receipt_long_outlined,
+                  title: context.tr('myOrders'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const OrdersScreen()),
+                    );
+                  },
+                ),
+                _menuTile(
+                  context,
+                  icon: Icons.favorite_border_rounded,
+                  title: context.tr('wishlist'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const WishlistScreen()),
+                    );
+                  },
+                ),
+              ],
             ],
             _menuTile(
               context,

@@ -620,3 +620,15 @@ class PosSaleSerializer(serializers.ModelSerializer):
                 }
             )
         return result
+
+
+class AdminProductSerializer(ProductSerializer):
+    """Admin tomonidan mahsulot yaratish/tahrirlash uchun yoziladigan serializer."""
+
+    category = serializers.PrimaryKeyRelatedField(
+        queryset=models.Category.objects.all()
+    )
+    image = serializers.ImageField(required=False)
+
+    class Meta(ProductSerializer.Meta):
+        pass

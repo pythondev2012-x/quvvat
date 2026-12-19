@@ -848,6 +848,56 @@ class L10n {
       'ru': 'Пользователь',
       'en': 'User',
     },
+    'productsWindow': {
+      'uz': 'Maxsulotlar oynasi',
+      'ru': 'Окно товаров',
+      'en': 'Products window',
+    },
+    'addNewProduct': {
+      'uz': "Yangi maxsulot qo'shish",
+      'ru': 'Добавить новый товар',
+      'en': 'Add new product',
+    },
+    'enterProduct': {
+      'uz': 'Mahsulot kiritish',
+      'ru': 'Ввести товар',
+      'en': 'Enter product',
+    },
+    'ordersSection': {
+      'uz': "Buyurtmalar bo'limi",
+      'ru': 'Раздел заказов',
+      'en': 'Orders section',
+    },
+    'changeOrderStatus': {
+      'uz': "Buyurtma holatini o'zgartirish",
+      'ru': 'Изменить статус заказа',
+      'en': 'Change order status',
+    },
+    'statusOnWay': {
+      'uz': "Yo'lda",
+      'ru': 'В пути',
+      'en': 'On the way',
+    },
+    'statusReturned': {
+      'uz': 'Qaytarilgan',
+      'ru': 'Возвращён',
+      'en': 'Returned',
+    },
+    'statusNew': {
+      'uz': 'Yangi',
+      'ru': 'Новый',
+      'en': 'New',
+    },
+    'statusPreparing': {
+      'uz': "Yig'ilmoqda",
+      'ru': 'Собирается',
+      'en': 'Preparing',
+    },
+    'statusDelivered': {
+      'uz': 'Yetkazib berildi',
+      'ru': 'Доставлен',
+      'en': 'Delivered',
+    },
   };
 }
 

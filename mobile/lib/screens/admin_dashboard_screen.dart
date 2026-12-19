@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/ui.dart';
 import '../widgets/app_logo.dart';
+import 'admin_products_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key, required this.onNavigate});
@@ -133,6 +134,17 @@ class AdminDashboardScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _action(
             context,
+            icon: Icons.inventory_2_rounded,
+            title: context.tr('productsWindow'),
+            subtitle: 'Mahsulotlarni boshqarish',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AdminProductsScreen()),
+              );
+            },
+          ),
+          _action(
+            context,
             icon: Icons.point_of_sale_rounded,
             title: context.tr('posTitle'),
             subtitle: context.tr('adminPosDesc'),
@@ -148,7 +160,7 @@ class AdminDashboardScreen extends StatelessWidget {
           _action(
             context,
             icon: Icons.receipt_long_rounded,
-            title: context.tr('myOrders'),
+            title: context.tr('ordersSection'),
             subtitle: context.tr('adminOrdersDesc'),
             onTap: () => onNavigate(3),
           ),

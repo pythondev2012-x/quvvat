@@ -982,3 +982,112 @@ class PosSaleItemReceiptView(APIView):
             request=request,
         )
         return Response(payload)
+
+
+# --- Admin (xodim/superuser) uchun katalog va buyurtma boshqaruvi ---
+
+class AdminProductListView(generics.ListCreateAPIView):
+    """GET: mahsulotlar ro'yxati, POST: yangi mahsulot qo'shish."""
+
+    permission_classes = [permissions.IsAdminUser]
+    pagination_class = StandardResultsSetPagination
+    queryset = models.Product.objects.select_related('category').order_by(
+        '-created_at'
+    )
+
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return serializers.AdminProductSerializer
+        return serializers.ProductSerializer
+
+
+class AdminProductDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Mahsulotni tahrirlash/o'chirish (pk bo'yicha)."""
+
+    permission_classes = [permissions.IsAdminUser]
+    queryset = models.Product.objects.select_related('category')
+    lookup_field = 'pk'
+
+    def get_serializer_class(self):
+        if self.request.method in ('PUT', 'PATCH'):
+            return serializers.AdminProductSerializer
+        return serializers.ProductSerializer
+
+
+class ProductEnterView(APIView):
+    """Omborga mahsulot kiritish (EnterProduct orqali qoldiq yangilanadi)."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def post(self, request):
+        code = str(request.data.get('code') or '').strip()
+        if not code:
+            raise ValidationError({'code': 'Mahsulot kodi kiritilishi shart.'})
+        try:
+            quantity = int(request.data.get('quantity'))
+        except (TypeError, ValueError):
+            raise ValidationError({'quantity': 'To\'g\'ri son kiriting.'})
+        if quantity <= 0:
+            raise ValidationError({'quantity': 'Son musbat bo\'lishi kerak.'})
+
+        product = models.Product.objects.filter(
+            Q(code=code) | Q(barcode=code)
+        ).first()
+        if product is None:
+            raise ValidationError({'code': 'Bunday kodli mahsulot topilmadi.'})
+
+        with transaction.atomic():
+            models.EnterProduct.objects.create(product=product, count=quantity)
+        product.refresh_from_db(fields=['count'])
+        return Response(
+            {
+                'detail': 'Mahsulot omborga kiritildi.',
+                'code': product.code,
+                'count': product.count,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminOrderListView(generics.ListAPIView):
+    """Barcha foydalanuvchilarning buyurtmalari (faol savatlar chiqariladi)."""
+
+    serializer_class = serializers.CartSerializer
+    permission_classes = [permissions.IsAdminUser]
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        return (
+            models.Cart.objects.exclude(status__in=[1, 4])
+            .select_related('user')
+            .prefetch_related('cartproduct_set__product__category')
+            .order_by('-date')
+        )
+
+
+class AdminOrderStatusView(APIView):
+    """Buyurtma holatini o'zgartirish."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def patch(self, request, pk):
+        allowed = [value for value, _ in models.CART_STATUS if value != 1]
+        try:
+            new_status = int(request.data.get('status'))
+        except (TypeError, ValueError):
+            raise ValidationError({'status': 'To\'g\'ri holat kiriting.'})
+        if new_status not in allowed:
+            raise ValidationError({'status': 'Noto\'g\'ri buyurtma holati.'})
+
+        with transaction.atomic():
+            cart = models.Cart.objects.select_for_update().filter(pk=pk).first()
+            if cart is None:
+                return Response(
+                    {'detail': 'Buyurtma topilmadi.'},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            cart.status = new_status
+            cart.save(update_fields=['status'])
+        return Response(
+            serializers.CartSerializer(cart, context={'request': request}).data
+        )

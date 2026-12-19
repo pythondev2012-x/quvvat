@@ -109,4 +109,31 @@ urlpatterns = [
 
     # Analytics (faqat xodimlar)
     path('analytics/', api_views.AnalyticsView.as_view(), name='api-analytics'),
+
+    # Admin katalog va buyurtma boshqaruvi (faqat xodim/superuser)
+    path(
+        'admin/products/enter/',
+        api_views.ProductEnterView.as_view(),
+        name='api-admin-product-enter',
+    ),
+    path(
+        'admin/products/',
+        api_views.AdminProductListView.as_view(),
+        name='api-admin-products',
+    ),
+    path(
+        'admin/products/<int:pk>/',
+        api_views.AdminProductDetailView.as_view(),
+        name='api-admin-product-detail',
+    ),
+    path(
+        'admin/orders/',
+        api_views.AdminOrderListView.as_view(),
+        name='api-admin-orders',
+    ),
+    path(
+        'admin/orders/<int:pk>/',
+        api_views.AdminOrderStatusView.as_view(),
+        name='api-admin-order-status',
+    ),
 ]

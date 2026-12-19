@@ -7,9 +7,9 @@ import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import 'admin_dashboard_screen.dart';
 import 'analytics_screen.dart';
-import 'orders_screen.dart';
 import 'pos_screen.dart';
 import 'profile_screen.dart';
+import 'admin_orders_screen.dart';
 
 /// Admin/superuser uchun alohida ilova qobig'i.
 ///
@@ -52,7 +52,7 @@ class _AdminShellState extends State<AdminShell> {
           AdminDashboardScreen(onNavigate: _select),
           const PosScreen(),
           const AnalyticsScreen(),
-          const OrdersScreen(),
+          const AdminOrdersScreen(),
           const ProfileScreen(),
         ],
       ),
@@ -82,7 +82,7 @@ class _AdminShellState extends State<AdminShell> {
             NavigationDestination(
               icon: const Icon(Icons.receipt_long_outlined),
               selectedIcon: const Icon(Icons.receipt_long_rounded),
-              label: context.tr('myOrders'),
+              label: context.tr('ordersSection'),
             ),
             NavigationDestination(
               icon: const Icon(Icons.person_outline_rounded),
