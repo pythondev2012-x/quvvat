@@ -316,6 +316,12 @@ class PhoneRequestView(APIView):
             ),
             'sent': sent,
             'telegram_url': telegram_url,
+            'bot_username': username,
+            'message': (
+                "Telegram botga o'ting va START bosing. Kod botda keladi."
+                if username else
+                "Tasdiqlash kodi yaratildi."
+            ),
         }
         if debug:
             # Lokal/sinov rejimida Telegram bo'lmasa ham ro'yxatdan o'tish

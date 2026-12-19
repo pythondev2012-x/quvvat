@@ -104,12 +104,17 @@ class Command(BaseCommand):
         verification.save(update_fields=['telegram_chat_id'])
 
         if verification.is_verified:
-            text_out = "Telefon allaqachon tasdiqlangan. Ilovaga qaytishingiz mumkin."
+            text_out = (
+                f"☎️ {verification.phone}\n\n"
+                "Bu raqam allaqachon tasdiqlangan. Ilovaga/saytga qaytishingiz mumkin."
+            )
         else:
             text_out = (
-                f"☎️ {verification.phone}\n"
-                f"🔑 Tasdiqlash kodi: <code>{verification.code}</code>\n\n"
-                "Kodni ilovaga kiriting. Kod 10 daqiqa amal qiladi."
+                "✅ <b>Telefon tasdiqlash</b>\n\n"
+                f"☎️ Raqam: {verification.phone}\n"
+                f"🔑 Kod: <code>{verification.code}</code>\n\n"
+                "Kodni sayt yoki ilovaga kiriting.\n"
+                "⏳ Kod 10 daqiqa amal qiladi."
             )
         telegram.send_to_chat(chat_id, text_out)
         logger.info(

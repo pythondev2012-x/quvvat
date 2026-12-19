@@ -7,23 +7,169 @@
 <div class="auth">
   <p class="eyebrow"><span class="eyebrow-mark"></span>{% trans "Hisob yaratish" %}</p>
   <h1>{% trans "Ro'yxatdan o'tish" %}</h1>
-  {% if error %}<p class="alert">{{ error }}</p>{% endif %}
-  <form method="post">
+  {% if error %}<p class="alert" id="server-error">{{ error }}</p>{% endif %}
+
+  <form method="post" id="register-form">
     {% csrf_token %}
+    <input type="hidden" name="verification_token" id="verification_token" value="">
+
     <label class="field">{% trans "Login" %}
-      <input type="text" name="username" value="{{ username|default:'' }}" required autocomplete="username">
+      <input type="text" name="username" id="username" value="{{ username|default:'' }}" required autocomplete="username">
     </label>
+
     <label class="field">{% trans "Telefon raqami" %}
-      <input type="tel" name="phone" value="{{ phone|default:'' }}" placeholder="+998 90 123 45 67" autocomplete="tel">
+      <input type="tel" name="phone" id="phone" value="{{ phone|default:'' }}" placeholder="+998 90 123 45 67" autocomplete="tel" required>
     </label>
+
+    <div class="field" id="phone-verify-box" style="margin-top:-4px;">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn--outline-dark" type="button" id="send-code-btn">{% trans "Telegram orqali tasdiqlash" %}</button>
+        <a class="btn btn--red" id="open-telegram-btn" href="#" target="_blank" rel="noopener" style="display:none;">{% trans "Telegram botni ochish" %}</a>
+      </div>
+      <p id="verify-hint" style="margin:10px 0 0;color:#666;font-size:14px;line-height:1.45;">
+        {% trans "Telefon raqamingizni kiriting, so'ng Telegram orqali tasdiqlang. Kod botda keladi." %}
+      </p>
+
+      <div id="code-area" style="display:none;margin-top:12px;">
+        <label class="field" style="margin-bottom:8px;">{% trans "Tasdiqlash kodi" %}
+          <input type="text" id="sms-code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+        </label>
+        <button class="btn btn--dark" type="button" id="verify-code-btn">{% trans "Kodni tasdiqlash" %}</button>
+      </div>
+
+      <p id="verify-status" style="margin:10px 0 0;font-size:14px;line-height:1.45;"></p>
+    </div>
+
     <label class="field">{% trans "Parol" %}
       <input type="password" name="password" required autocomplete="new-password">
     </label>
     <label class="field">{% trans "Parolni takrorlang" %}
       <input type="password" name="confirm_password" required autocomplete="new-password">
     </label>
-    <button class="btn btn--red btn--full" type="submit">{% trans "Ro'yxatdan o'tish" %}</button>
+    <button class="btn btn--red btn--full" type="submit" id="submit-btn" disabled>{% trans "Ro'yxatdan o'tish" %}</button>
+    <p id="submit-hint" style="margin:10px 0 0;color:#666;font-size:13px;">{% trans "Avval telefon raqam Telegram orqali tasdiqlanishi kerak." %}</p>
   </form>
   <p class="auth-alt">{% trans "Akkauntingiz bormi?" %} <a class="link" href="{% url 'login' %}">{% trans "Kirish" %}</a></p>
 </div>
+
+<script>
+(function () {
+  const phoneInput = document.getElementById('phone');
+  const sendBtn = document.getElementById('send-code-btn');
+  const openBtn = document.getElementById('open-telegram-btn');
+  const codeArea = document.getElementById('code-area');
+  const codeInput = document.getElementById('sms-code');
+  const verifyBtn = document.getElementById('verify-code-btn');
+  const statusEl = document.getElementById('verify-status');
+  const tokenInput = document.getElementById('verification_token');
+  const submitBtn = document.getElementById('submit-btn');
+  const submitHint = document.getElementById('submit-hint');
+  const hintEl = document.getElementById('verify-hint');
+
+  let currentToken = '';
+  let pollTimer = null;
+
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+
+  function setStatus(msg, ok) {
+    statusEl.textContent = msg || '';
+    statusEl.style.color = ok ? '#1a7f37' : '#b42318';
+  }
+
+  function setVerified(phone) {
+    tokenInput.value = currentToken;
+    submitBtn.disabled = false;
+    submitHint.textContent = 'Telefon tasdiqlandi. Endi ro\'yxatdan o\'tishingiz mumkin.';
+    submitHint.style.color = '#1a7f37';
+    setStatus('Telefon tasdiqlandi: ' + phone, true);
+    sendBtn.disabled = true;
+    phoneInput.readOnly = true;
+    openBtn.style.display = 'none';
+    codeArea.style.display = 'none';
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  async function postJson(url, body) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken') || (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || ''
+      },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  }
+
+  async function getJson(url) {
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  }
+
+  function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      if (!currentToken || tokenInput.value) return;
+      const { ok, data } = await getJson('/api/auth/phone/status/?token=' + encodeURIComponent(currentToken));
+      if (!ok) return;
+      if (data.verified) {
+        setVerified(data.phone || phoneInput.value);
+        return;
+      }
+      if (data.telegram_started) {
+        hintEl.textContent = 'Botga ulandingiz. Kod Telegramda keldi — shu yerga kiriting.';
+      }
+    }, 3000);
+  }
+
+  sendBtn.addEventListener('click', async () => {
+    const phone = (phoneInput.value || '').trim();
+    if (!phone) { setStatus('Telefon raqamini kiriting.', false); return; }
+    sendBtn.disabled = true;
+    setStatus('Kod yuborilmoqda...', true);
+    const { ok, data } = await postJson('/api/auth/phone/request/', { phone });
+    sendBtn.disabled = false;
+    if (!ok) {
+      const msg = (data && (data.detail || (data.phone && data.phone[0]) || (data.error))) || 'Xatolik yuz berdi.';
+      setStatus(msg, false);
+      return;
+    }
+    currentToken = data.token || '';
+    tokenInput.value = '';
+    codeArea.style.display = 'block';
+    if (data.telegram_url) {
+      openBtn.href = data.telegram_url;
+      openBtn.style.display = 'inline-flex';
+      hintEl.textContent = '1) "Telegram botni ochish" tugmasini bosing. 2) Botda START bosing. 3) Kelgan 6 xonali kodni shu yerga kiriting.';
+    } else {
+      hintEl.textContent = 'Telegram bot sozlanmagan. Administrator bilan bog\'laning.';
+    }
+    setStatus('Tasdiqlash so\'rovi yaratildi. Telegram botga o\'ting va kodni kiriting.', true);
+    startPolling();
+  });
+
+  verifyBtn.addEventListener('click', async () => {
+    const code = (codeInput.value || '').trim();
+    if (!currentToken) { setStatus('Avval kod so\'rang.', false); return; }
+    if (code.length < 4) { setStatus('Kodni kiriting.', false); return; }
+    verifyBtn.disabled = true;
+    const { ok, data } = await postJson('/api/auth/phone/verify/', { token: currentToken, code });
+    verifyBtn.disabled = false;
+    if (!ok) {
+      const msg = (data && (data.detail || (data.code && data.code[0]) || (data.token && data.token[0]))) || 'Kod noto\'g\'ri.';
+      setStatus(msg, false);
+      return;
+    }
+    currentToken = data.verification_token || currentToken;
+    setVerified(data.phone || phoneInput.value);
+  });
+})();
+</script>
 {% endblock %}
