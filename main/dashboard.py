@@ -127,6 +127,11 @@ def dashboard_callback(request, context):
             ),
             "qv_quick_links": [
                 {
+                    "label": "POS sotuv",
+                    "icon": "point_of_sale",
+                    "url": reverse("pos_dashboard"),
+                },
+                {
                     "label": "Mahsulot qo'shish",
                     "icon": "add_box",
                     "url": reverse("admin:main_product_add"),

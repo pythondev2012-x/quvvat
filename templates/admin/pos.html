@@ -1,0 +1,330 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}POS sotuv | Quvvat{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=7">
+  <style>
+    .qv-pos { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr); gap: 20px; padding: 24px 0 40px; }
+    .qv-pos__main, .qv-pos__side { min-width: 0; }
+    .qv-pos-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 22px; box-shadow: 0 6px 24px rgba(0,0,0,.035); }
+    .qv-pos-card + .qv-pos-card { margin-top: 18px; }
+    .qv-pos-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .qv-pos-head h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
+    .qv-pos-head p { margin: 6px 0 0; color: #6b6b6b; font-size: 13px; }
+    .qv-pos-eyebrow { margin: 0 0 8px; color: #d32f2f; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+    .qv-pos-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .qv-pos-row > input, .qv-pos-row > select { flex: 1 1 220px; }
+    .qv-pos input[type=text], .qv-pos input[type=number], .qv-pos select, .qv-pos textarea {
+      width: 100%; padding: 11px 13px; border: 1px solid #d8d8d8; border-radius: 10px;
+      font: inherit; font-size: 14px; color: #111; background: #fff; outline: none;
+    }
+    .qv-pos input:focus, .qv-pos select:focus, .qv-pos textarea:focus { border-color: #d32f2f; box-shadow: 0 0 0 3px rgba(211,47,47,.1); }
+    .qv-pos-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+    .qv-pos-btn--red { background: #d32f2f; color: #fff; }
+    .qv-pos-btn--dark { background: #111; color: #fff; }
+    .qv-pos-btn--light { background: #f3f3f3; color: #111; }
+    .qv-pos-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .qv-pos-msg { margin: 12px 0 0; font-size: 13px; min-height: 18px; }
+    .qv-pos-msg--ok { color: #1a7f37; }
+    .qv-pos-msg--err { color: #b42318; }
+    .qv-pos-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .qv-pos-table th, .qv-pos-table td { padding: 11px 8px; border-bottom: 1px solid #eee; text-align: left; font-size: 13px; vertical-align: middle; }
+    .qv-pos-table th { color: #777; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+    .qv-pos-table td.num, .qv-pos-table th.num { text-align: right; white-space: nowrap; }
+    .qv-pos-qty { display: inline-flex; align-items: center; gap: 6px; }
+    .qv-pos-qty button { width: 26px; height: 26px; border: 1px solid #ddd; background: #fff; border-radius: 7px; cursor: pointer; font-weight: 700; }
+    .qv-pos-qty input { width: 54px; text-align: center; padding: 5px; }
+    .qv-pos-remove { border: 0; background: transparent; color: #d32f2f; cursor: pointer; font-size: 18px; }
+    .qv-pos-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; padding-top: 14px; border-top: 2px solid #111; font-size: 18px; font-weight: 800; }
+    .qv-pos-sale { border-bottom: 1px solid #eee; padding: 11px 0; }
+    .qv-pos-sale:last-child { border-bottom: 0; }
+    .qv-pos-sale b { font-size: 14px; }
+    .qv-pos-sale small { display: block; color: #777; margin-top: 3px; }
+    .qv-pos-sale a { font-size: 12px; font-weight: 700; color: #d32f2f; }
+    .qv-pos-empty { color: #888; font-size: 13px; padding: 14px 0; }
+    .qv-pos-suggest { border: 1px solid #eee; border-radius: 10px; max-height: 260px; overflow: auto; margin-top: 8px; display: none; }
+    .qv-pos-suggest button { display: flex; justify-content: space-between; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid #f2f2f2; background: #fff; text-align: left; cursor: pointer; font: inherit; font-size: 13px; }
+    .qv-pos-suggest button:hover { background: #fff4f4; }
+    @media (max-width: 1050px) { .qv-pos { grid-template-columns: 1fr; } }
+  </style>
+{% endblock %}
+
+{% block content %}
+  {% csrf_token %}
+  <div class="qv-pos" id="qv-pos-app">
+    <div class="qv-pos__main">
+      <section class="qv-pos-card">
+        <p class="qv-pos-eyebrow">Quvvat / kassa</p>
+        <div class="qv-pos-head">
+          <div>
+            <h1>POS sotuv</h1>
+            <p>Shtrix-kodni skanerlang yoki mahsulot nomi bilan toping. Sotuv ombor qoldig'ini avtomatik kamaytiradi.</p>
+          </div>
+          <a class="qv-pos-btn qv-pos-btn--light" href="{% url 'analytics_dashboard' %}">Statistika</a>
+        </div>
+
+        <div class="qv-pos-row">
+          <input type="text" id="qv-barcode" placeholder="Shtrix-kod (skaner yoki qo'lda) → Enter" autocomplete="off">
+          <button class="qv-pos-btn qv-pos-btn--dark" type="button" id="qv-add-barcode">Qo'shish</button>
+        </div>
+        <div class="qv-pos-row" style="margin-top:10px;">
+          <input type="text" id="qv-search" placeholder="Mahsulot nomi bo'yicha qidirish..." autocomplete="off">
+          <button class="qv-pos-btn qv-pos-btn--light" type="button" id="qv-search-btn">Qidirish</button>
+        </div>
+        <div class="qv-pos-suggest" id="qv-suggest"></div>
+        <p class="qv-pos-msg" id="qv-msg"></p>
+
+        <table class="qv-pos-table">
+          <thead>
+            <tr>
+              <th>Mahsulot</th>
+              <th class="num">Narx</th>
+              <th class="num">Soni</th>
+              <th class="num">Summa</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="qv-cart-body">
+            <tr><td colspan="5" class="qv-pos-empty">Savat bo'sh. Mahsulot qo'shing.</td></tr>
+          </tbody>
+        </table>
+        <div class="qv-pos-total"><span>Jami</span><span id="qv-total">0 so'm</span></div>
+      </section>
+
+      <section class="qv-pos-card">
+        <p class="qv-pos-eyebrow">Sotuvni yakunlash</p>
+        <div class="qv-pos-row">
+          <select id="qv-payment">
+            <option value="cash">Naqd</option>
+            <option value="card">Karta</option>
+            <option value="transfer">O'tkazma</option>
+          </select>
+          <input type="text" id="qv-note" placeholder="Izoh (ixtiyoriy)" maxlength="255">
+        </div>
+        <div class="qv-pos-row" style="margin-top:14px;">
+          <button class="qv-pos-btn qv-pos-btn--red" type="button" id="qv-sell">Sotuvni tasdiqlash</button>
+          <button class="qv-pos-btn qv-pos-btn--light" type="button" id="qv-clear">Savatni tozalash</button>
+        </div>
+        <p class="qv-pos-msg" id="qv-sell-msg"></p>
+        <div id="qv-receipt"></div>
+      </section>
+    </div>
+
+    <aside class="qv-pos__side">
+      <section class="qv-pos-card">
+        <p class="qv-pos-eyebrow">Oxirgi sotuvlar</p>
+        <div class="qv-pos-head" style="margin-bottom:8px;">
+          <div><h1 style="font-size:18px;">Tarix</h1><p>Bugungi va oldingi sotuvlar</p></div>
+          <button class="qv-pos-btn qv-pos-btn--light" type="button" id="qv-refresh">Yangilash</button>
+        </div>
+        <div id="qv-sales"><p class="qv-pos-empty">Yuklanmoqda...</p></div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+  (function () {
+    const app = document.getElementById('qv-pos-app');
+    if (!app) return;
+    const csrf = (document.querySelector('input[name=csrfmiddlewaretoken]') || {}).value || '';
+    const items = new Map();
+    const money = new Intl.NumberFormat('uz-UZ', { maximumFractionDigits: 0 });
+
+    const msg = document.getElementById('qv-msg');
+    const sellMsg = document.getElementById('qv-sell-msg');
+    const barcodeInput = document.getElementById('qv-barcode');
+    const searchInput = document.getElementById('qv-search');
+    const suggest = document.getElementById('qv-suggest');
+    const cartBody = document.getElementById('qv-cart-body');
+    const totalEl = document.getElementById('qv-total');
+    const salesEl = document.getElementById('qv-sales');
+    const receiptEl = document.getElementById('qv-receipt');
+
+    function say(text, ok) {
+      msg.textContent = text || '';
+      msg.className = 'qv-pos-msg ' + (ok ? 'qv-pos-msg--ok' : 'qv-pos-msg--err');
+    }
+    function sellSay(text, ok) {
+      sellMsg.textContent = text || '';
+      sellMsg.className = 'qv-pos-msg ' + (ok ? 'qv-pos-msg--ok' : 'qv-pos-msg--err');
+    }
+    async function api(url, options) {
+      const opts = Object.assign({ credentials: 'same-origin', headers: {} }, options || {});
+      opts.headers['Accept'] = 'application/json';
+      if (opts.body) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.headers['X-CSRFToken'] = csrf;
+      }
+      const res = await fetch(url, opts);
+      let data = {};
+      try { data = await res.json(); } catch (e) { data = {}; }
+      if (!res.ok) {
+        let text = data.detail || data.error || 'Xatolik yuz berdi.';
+        if (data.items) text += ' ' + JSON.stringify(data.items);
+        if (data.barcode) text += ' ' + JSON.stringify(data.barcode);
+        throw new Error(text);
+      }
+      return data;
+    }
+    function priceOf(p) {
+      const value = (p.discount_status && Number(p.discount_price) > 0) ? p.discount_price : p.final_price || p.price;
+      return Number(value) || 0;
+    }
+    function render() {
+      cartBody.innerHTML = '';
+      if (!items.size) {
+        cartBody.innerHTML = '<tr><td colspan="5" class="qv-pos-empty">Savat bo\'sh. Mahsulot qo\'shing.</td></tr>';
+      }
+      let total = 0;
+      items.forEach((line, barcode) => {
+        const sum = priceOf(line.product) * line.count;
+        total += sum;
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><b>' + line.product.display_name + '</b><br><small>' + barcode + '</small></td>' +
+          '<td class="num">' + money.format(priceOf(line.product)) + '</td>' +
+          '<td class="num"><span class="qv-pos-qty">' +
+            '<button type="button" data-act="minus" data-barcode="' + barcode + '">−</button>' +
+            '<input type="number" min="1" value="' + line.count + '" data-act="count" data-barcode="' + barcode + '">' +
+            '<button type="button" data-act="plus" data-barcode="' + barcode + '">+</button>' +
+          '</span></td>' +
+          '<td class="num"><b>' + money.format(sum) + '</b></td>' +
+          '<td><button type="button" class="qv-pos-remove" data-act="remove" data-barcode="' + barcode + '">×</button></td>';
+        cartBody.appendChild(tr);
+      });
+      totalEl.textContent = money.format(total) + " so'm";
+    }
+    function addProduct(product) {
+      const barcode = String(product.barcode || '').trim();
+      if (!barcode) { say('Mahsulot shtrix-kodi yo\'q.', false); return; }
+      if (Number(product.count) <= 0) { say('Bu mahsulot omborda yo\'q.', false); return; }
+      const old = items.get(barcode);
+      const next = (old ? old.count : 0) + 1;
+      if (next > Number(product.count)) { say('Omborda faqat ' + product.count + ' ta qoldi.', false); return; }
+      items.set(barcode, { product, count: next });
+      say(product.display_name + ' qo\'shildi.', true);
+      render();
+    }
+    async function addByBarcode() {
+      const barcode = (barcodeInput.value || '').trim();
+      if (!barcode) { say('Shtrix-kod kiriting.', false); return; }
+      say('Qidirilmoqda...', true);
+      try {
+        const product = await api('/api/pos/scan/', { method: 'POST', body: JSON.stringify({ barcode }) });
+        addProduct(product);
+      } catch (e) { say(e.message, false); }
+      barcodeInput.value = '';
+      barcodeInput.focus();
+    }
+    async function searchProducts() {
+      const q = (searchInput.value || '').trim();
+      if (!q) { suggest.style.display = 'none'; return; }
+      try {
+        const data = await api('/api/products/?q=' + encodeURIComponent(q) + '&page_size=12');
+        const list = data.results || (Array.isArray(data) ? data : []);
+        suggest.innerHTML = '';
+        if (!list.length) {
+          suggest.innerHTML = '<button type="button" disabled>Hech narsa topilmadi</button>';
+        } else {
+          list.forEach(p => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.innerHTML = '<span>' + (p.display_name || p.name) + ' <small>· ' + (p.code || '') + '</small></span><b>' + money.format(Number(p.final_price || p.price)) + '</b>';
+            b.addEventListener('click', async () => {
+              try {
+                const full = await api('/api/pos/scan/', {
+                  method: 'POST',
+                  body: JSON.stringify({ barcode: p.barcode })
+                });
+                addProduct(full);
+              } catch (e) {
+                say('Bu mahsulotning shtrix-kodi yo\'q — avval mahsulotni tahrirlash orqali shtrix-kod qo\'ying.', false);
+              }
+              suggest.style.display = 'none';
+            });
+            suggest.appendChild(b);
+          });
+        }
+        suggest.style.display = 'block';
+      } catch (e) { say(e.message, false); }
+    }
+    async function loadSales() {
+      try {
+        const data = await api('/api/pos/sales/?page_size=8');
+        const sales = data.results || [];
+        salesEl.innerHTML = '';
+        if (!sales.length) { salesEl.innerHTML = '<p class="qv-pos-empty">Hozircha sotuv yo\'q.</p>'; return; }
+        sales.forEach(s => {
+          const div = document.createElement('div');
+          div.className = 'qv-pos-sale';
+          div.innerHTML =
+            '<b>#' + s.code.toUpperCase() + ' · ' + money.format(Number(s.total)) + " so'm</b>" +
+            '<small>' + (s.seller_name || '') + ' · ' + (s.payment_label || '') + ' · ' + s.items_count + ' ta · ' + (s.created_at || '').slice(0, 16).replace('T', ' ') + '</small>' +
+            '<a href="' + (s.receipt_url || '/pos/receipt/' + s.code + '/') + '" target="_blank" rel="noopener">Chekni ko\'rish →</a>';
+          salesEl.appendChild(div);
+        });
+      } catch (e) { salesEl.innerHTML = '<p class="qv-pos-msg qv-pos-msg--err">' + e.message + '</p>'; }
+    }
+    async function sell() {
+      if (!items.size) { sellSay('Savat bo\'sh.', false); return; }
+      const payload = {
+        payment_type: document.getElementById('qv-payment').value,
+        note: document.getElementById('qv-note').value,
+        items: Array.from(items.entries()).map(([barcode, line]) => ({ barcode, count: line.count }))
+      };
+      sellSay('Saqlanmoqda...', true);
+      try {
+        const sale = await api('/api/pos/sales/create/', { method: 'POST', body: JSON.stringify(payload) });
+        receiptEl.innerHTML = '<div class="qv-pos-msg qv-pos-msg--ok">Sotuv #' + sale.code.toUpperCase() + ' tasdiqlandi. ' +
+          '<a href="' + (sale.receipt_url || '/pos/receipt/' + sale.code + '/') + '" target="_blank" rel="noopener">Chekni ochish →</a></div>';
+        items.clear();
+        render();
+        document.getElementById('qv-note').value = '';
+        loadSales();
+      } catch (e) { sellSay(e.message, false); }
+    }
+
+    document.getElementById('qv-add-barcode').addEventListener('click', addByBarcode);
+    barcodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addByBarcode(); } });
+    document.getElementById('qv-search-btn').addEventListener('click', searchProducts);
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchProducts(); } });
+    document.getElementById('qv-sell').addEventListener('click', sell);
+    document.getElementById('qv-clear').addEventListener('click', () => { items.clear(); render(); say('Savat tozalandi.', true); });
+    document.getElementById('qv-refresh').addEventListener('click', loadSales);
+
+    cartBody.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const barcode = btn.dataset.barcode, act = btn.dataset.act;
+      const line = items.get(barcode);
+      if (!line) return;
+      if (act === 'plus') {
+        if (line.count + 1 > Number(line.product.count)) { say('Omborda yetarli emas.', false); return; }
+        line.count += 1;
+      } else if (act === 'minus') {
+        line.count -= 1;
+        if (line.count < 1) items.delete(barcode);
+      } else if (act === 'remove') {
+        items.delete(barcode);
+      }
+      render();
+    });
+    cartBody.addEventListener('change', e => {
+      const input = e.target.closest('input[data-act=count]');
+      if (!input) return;
+      const line = items.get(input.dataset.barcode);
+      if (!line) return;
+      const value = Math.max(1, Math.min(Number(input.value) || 1, Number(line.product.count)));
+      line.count = value;
+      render();
+    });
+
+    render();
+    loadSales();
+    barcodeInput.focus();
+  })();
+  </script>
+{% endblock %}

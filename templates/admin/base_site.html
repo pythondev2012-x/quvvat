@@ -12,4 +12,9 @@
     {% include "unfold/helpers/site_branding.html" %}
 {% endblock %}
 
-{% block nav-global %}{% endblock %}
+{% block nav-global %}
+  {% if request.user.is_staff or request.user.is_superuser %}
+    <a href="{% url 'pos_dashboard' %}" style="margin-right:14px;">POS sotuv</a>
+    <a href="{% url 'analytics_dashboard' %}">Statistika</a>
+  {% endif %}
+{% endblock %}

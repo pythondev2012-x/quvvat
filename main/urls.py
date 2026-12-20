@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from .web_pos_views import pos_dashboard
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -67,6 +68,7 @@ urlpatterns = [
     path('order/<str:cart_code>/', views.order, name='order'),
     path('thank-you/', views.thank_you, name='thank_you'),
     path('analytics/', views.analytics_dashboard, name='analytics_dashboard'),
+    path('pos/', pos_dashboard, name='pos_dashboard'),
 
     # POS cheklar (xodimlar uchun)
     path(
