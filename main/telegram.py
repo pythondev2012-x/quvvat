@@ -23,12 +23,16 @@ _TIMEOUT = 6
 _PLACEHOLDER_PREFIX = "PASTE_"
 
 
+def has_bot_token():
+    """Bot tokeni haqiqiy qiymat bilan to'ldirilganini tekshiradi."""
+    return bool(BOT_TOKEN and not str(BOT_TOKEN).startswith(_PLACEHOLDER_PREFIX))
+
+
 def is_configured():
-    """Token va chat ID haqiqiy qiymatlar bilan to'ldirilganini tekshiradi."""
+    """Token va admin chat ID haqiqiy qiymatlar bilan to'ldirilganini tekshiradi."""
     return bool(
-        BOT_TOKEN
+        has_bot_token()
         and CHAT_ID
-        and not str(BOT_TOKEN).startswith(_PLACEHOLDER_PREFIX)
         and not str(CHAT_ID).startswith(_PLACEHOLDER_PREFIX)
     )
 
@@ -43,8 +47,8 @@ def _money(value):
 
 def _send(method, payload):
     """Telegram API ga so'rov yuboradi. Hech qachon exception ko'tarmaydi."""
-    if not is_configured():
-        logger.info("Telegram sozlanmagan, xabar yuborilmadi (%s).", method)
+    if not has_bot_token():
+        logger.info("Telegram bot tokeni sozlanmagan, xabar yuborilmadi (%s).", method)
         return False
 
     try:
@@ -164,36 +168,26 @@ def send_to_chat(chat_id, text):
     )
 
 
-def send_phone_verification_code(phone, code, token=None):
-    """Tasdiqlash kodini admin chatiga va (iloji bo'lsa) foydalanuvchiga yuboradi.
+def send_phone_verification_code(phone, code, token=None, chat_id=None):
+    """Tasdiqlash kodini FAQAT ro'yxatdan o'tayotgan odamning Telegramiga yuboradi.
 
-    Bot hali foydalanuvchi bilan suhbatlashmagan bo'lsa, unga to'g'ridan-to'g'ri
-    yozib bo'lmaydi. Shu sababli kod do'kon admin chatiga ham yuboriladi va
-    foydalanuvchi botga `/start <token>` havolasi orqali kirib kodni oladi.
+    Admin chatiga (CHAT_ID) kod HECH QACHON yuborilmaydi. Foydalanuvchi botni
+    `/start <token>` orqali ishga tushirmaguniga qadar uning chat ID'si noma'lum;
+    birinchi marta `telegram_url` havolasi beriladi va bot kodni aynan
+    foydalanuvchining o'z chatiga yuboradi (run_telegram_bot.py).
     """
+    if not chat_id:
+        return False
     lines = [
-        "📱 <b>Telefon tasdiqlash</b>",
+        "✅ <b>Telefon tasdiqlash</b>",
         "",
-        f"☎️ <b>Raqam:</b> {escape(str(phone))}",
-        f"🔑 <b>Kod:</b> <code>{escape(str(code))}</code>",
+        f"☎️ Raqam: {escape(str(phone))}",
+        f"🔑 Kod: <code>{escape(str(code))}</code>",
+        "",
+        "Kodni sayt yoki ilovaga kiriting.",
+        "⏳ Kod 10 daqiqa amal qiladi.",
     ]
-    if token:
-        lines.append(f"🔗 <b>Token:</b> <code>{escape(str(token))}</code>")
-    lines.append("")
-    lines.append("Kod 10 daqiqa amal qiladi.")
-
-    sent = False
-    if is_configured():
-        sent = _send(
-            "sendMessage",
-            {
-                "chat_id": CHAT_ID,
-                "text": "\n".join(lines),
-                "parse_mode": "HTML",
-                "disable_web_page_preview": True,
-            },
-        )
-    return sent
+    return send_to_chat(chat_id, "\n".join(lines))
 
 
 def send_order_notification(cart, cart_products, latitude=None, longitude=None):

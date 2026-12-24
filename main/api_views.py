@@ -286,9 +286,27 @@ class PhoneRequestView(APIView):
         serializer.is_valid(raise_exception=True)
         verification = serializer.save()
 
-        sent = telegram.send_phone_verification_code(
-            verification.phone, verification.code, verification.token
+        # Agar bu raqam ilgari botni ishga tushirgan bo'lsa, yangi kodni
+        # to'g'ridan-to'g'ri o'sha odamning Telegram chatiga yuboramiz.
+        # Admin chatiga kod yuborilmaydi.
+        known_chat = (
+            models.PhoneVerification.objects.filter(
+                phone=verification.phone,
+                telegram_chat_id__gt='',
+            )
+            .exclude(pk=verification.pk)
+            .order_by('-created_at')
+            .values_list('telegram_chat_id', flat=True)
+            .first()
         )
+        sent = False
+        if known_chat:
+            sent = telegram.send_phone_verification_code(
+                verification.phone,
+                verification.code,
+                verification.token,
+                chat_id=known_chat,
+            )
         username = telegram.bot_username() or settings.TELEGRAM_BOT_USERNAME
         telegram_url = ''
         if username:
@@ -318,9 +336,14 @@ class PhoneRequestView(APIView):
             'telegram_url': telegram_url,
             'bot_username': username,
             'message': (
-                "Telegram botga o'ting va START bosing. Kod botda keladi."
-                if username else
-                "Tasdiqlash kodi yaratildi."
+                "Kod Telegramingizga yuborildi."
+                if sent else
+                (
+                    "Telegram botni ochib START bosing — kod sizning "
+                    "Telegramingizga keladi."
+                    if username else
+                    "Tasdiqlash kodi yaratildi."
+                )
             ),
         }
         if debug:
