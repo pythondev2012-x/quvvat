@@ -7,6 +7,7 @@ from django.contrib.auth import authenticate, get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
 
 from . import models
 from . import receipts
@@ -74,6 +75,7 @@ class CategorySerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     image = SafeImageField(read_only=True)
+    barcode = serializers.CharField(read_only=True)
     final_price = serializers.SerializerMethodField()
     discount_percent = serializers.SerializerMethodField()
     display_name = serializers.CharField(read_only=True)
@@ -88,6 +90,7 @@ class ProductSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'code',
+            'barcode',
             'category',
             'image',
             'name',
@@ -623,8 +626,21 @@ class PosSaleSerializer(serializers.ModelSerializer):
 
 
 class AdminProductSerializer(ProductSerializer):
-    """Admin tomonidan mahsulot yaratish/tahrirlash uchun yoziladigan serializer."""
+    """Admin tomonidan mahsulot yaratish/tahrirlash uchun yoziladigan serializer.
 
+    ``code`` ichki identifikator sifatida avtomatik (uuid4) yaratiladi.
+    POS skaneri ishlatadigan ``barcode`` esa qo'lda kiritiladi yoki kamera
+    orqali o'qiladi; bo'sh qoldirilsa model ``save()`` da EAN-13 yaratadi.
+    """
+
+    code = serializers.CharField(read_only=True)
+    barcode = serializers.CharField(
+        max_length=13,
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        validators=[UniqueValidator(queryset=models.Product.objects.all())],
+    )
     category = serializers.PrimaryKeyRelatedField(
         queryset=models.Category.objects.all()
     )

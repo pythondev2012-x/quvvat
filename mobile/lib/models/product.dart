@@ -5,6 +5,7 @@ class Product {
   const Product({
     required this.id,
     required this.code,
+    required this.barcode,
     required this.category,
     required this.image,
     required this.name,
@@ -32,6 +33,7 @@ class Product {
 
   final int id;
   final String code;
+  final String barcode;
   final Category? category;
   final String? image;
   final String name;
@@ -66,6 +68,7 @@ class Product {
     return Product(
       id: asInt(json['id']),
       code: asString(json['code']),
+      barcode: asString(json['barcode']),
       category: json['category'] is Map
           ? Category.fromJson(asMap(json['category']))
           : null,

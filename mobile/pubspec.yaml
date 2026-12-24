@@ -1,7 +1,7 @@
 name: quvvat
 description: "Quvvat — santexnika do'koni mobil ilovasi."
 publish_to: 'none'
-version: 1.4.0+5
+version: 1.4.1+6
 
 environment:
   sdk: '>=3.6.0 <4.0.0'
@@ -19,6 +19,9 @@ dependencies:
   geolocator: ^14.1.2
   url_launcher: ^6.3.3
   mobile_scanner: ^7.5.0
+  barcode: ^2.2.6
+  flutter_svg: ^2.0.10
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
